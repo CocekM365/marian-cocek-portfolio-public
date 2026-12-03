@@ -6,6 +6,10 @@ This repository provides German and English versions of its Markdown documentati
 
 Bei Dateien, deren bestehender Pfad bereits auf Deutsch oder Englisch festgelegt ist, bleibt dieser Pfad aus Kompatibilitätsgründen erhalten. Die Übersetzung liegt daneben mit dem entsprechenden Sprachsuffix. Die Projektseiten unter `projects/` liegen als `README.de.md` und `README.en.md` vor und haben denselben Inhalt. In den übrigen Ordnern ist `README.md` die englische und `README.de.md` die deutsche Fassung.
 
+English learning notes and other English documents use an English filename stem. Where a German file already uses the unsuffixed name, the English file gets the suffix `.en.md`. An English file must not keep a German filename.
+
+Englische Lernnotizen und andere englische Texte bekommen einen englischen Dateinamen. Liegt die deutsche Fassung bereits unter dem Namen ohne Sprachsuffix, trägt die englische Datei die Endung `.en.md`. Eine englische Datei behält keinen deutschen Dateinamen.
+
 ## Main entry points / Zentrale Einstiege
 
 | Area / Bereich | Deutsch | English |

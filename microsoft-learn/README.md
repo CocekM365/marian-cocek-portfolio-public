@@ -9,8 +9,8 @@ Important: Certification status and exam objectives change. Verify the official 
 
 ## Start here
 
-- [Combined roadmap: Microsoft Cloud, Endpoints & Hybrid Infrastructure](Roadmap_Microsoft_Cloud_und_Hybrid_Infrastruktur.md)
-- [Lab catalogue based on my study exercises](Lab-Katalog_aus_den_Uebungen.md)
+- [Combined roadmap: Microsoft Cloud, Endpoints & Hybrid Infrastructure](Roadmap_Microsoft_Cloud_and_Hybrid_Infrastructure.md)
+- [Lab catalogue based on my study exercises](Lab_catalogue_from_study_exercises.md)
 - [MD-102, Endpoint Administrator](MD-102_Endpoint_Administrator.md)
 - [MS-102, Microsoft 365 Administrator](MS-102_Microsoft_365_Administrator.md)
 - [AZ-800, Windows Server Hybrid Core Infrastructure (archive)](AZ-800_Windows_Server_Hybrid_Core_Infrastructure.md)

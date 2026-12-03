@@ -1,6 +1,6 @@
 # Studienarbeit zu CI/CD im DevSecOps-Kontext
 
-> Sprache: Deutsch · [English version](02_studienarbeit.en.md)
+> Sprache: Deutsch · [English version](02_study_paper_cicd_devsecops.en.md)
 
 Im zweiten Teil des Moduls habe ich 2026 eine schriftliche Ausarbeitung erstellt. Stand der hier beschriebenen Fassung ist November 2026. Die Arbeit selbst veröffentliche ich nicht. Hier steht nur, welches Thema ich bearbeitet habe und wie ich methodisch vorgegangen bin.
 

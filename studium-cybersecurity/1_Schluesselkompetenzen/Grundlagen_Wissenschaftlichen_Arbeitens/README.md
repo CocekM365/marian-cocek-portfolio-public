@@ -6,8 +6,8 @@ This folder holds my own study notes for the module on the fundamentals of acade
 
 ## Learning path
 
-1. [Academic research and writing](01_wissenschaftliches_arbeiten.en.md)
-2. [Study paper on CI/CD in a DevSecOps context](02_studienarbeit.en.md)
+1. [Academic research and writing](01_academic_research_and_writing.en.md)
+2. [Study paper on CI/CD in a DevSecOps context](02_study_paper_cicd_devsecops.en.md)
 
 ## What the module covers
 

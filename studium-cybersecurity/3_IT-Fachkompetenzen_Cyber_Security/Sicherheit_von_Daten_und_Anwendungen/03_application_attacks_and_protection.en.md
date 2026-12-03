@@ -33,7 +33,7 @@ Additional measures:
 - Unsafe dependencies: Libraries with known weaknesses or an unchecked origin.
 - Sensitive data exposure: Data is disclosed without need, protected poorly or written into logs.
 - Cross-site scripting (XSS): Untrusted content is interpreted in the browser as active content. Context-aware output encoding and suitable framework functions help avoid this.
-- Weak password practice: Reused or short passwords, storage in plaintext or with unsuitable hash methods. Countermeasures are in the [note on hashing](02_verschluesselung_hashing_und_schluessel.en.md).
+- Weak password practice: Reused or short passwords, storage in plaintext or with unsuitable hash methods. Countermeasures are in the [note on hashing](02_encryption_hashing_and_key_management.en.md).
 
 The Open Web Application Security Project (OWASP) regularly publishes overviews of common risks, such as the OWASP Top 10. They are useful as a checklist, but they do not replace an analysis of the concrete application.
 
@@ -60,9 +60,9 @@ These systems complement each other. They do not replace secure programming, upd
 
 ## 5. Think about threats early
 
-Many application failures start because trust boundaries and data flows are considered only late. STRIDE and related models help sort threats before implementation. The full discussion is in the [note on threat modelling](07_bedrohungsmodellierung.en.md).
+Many application failures start because trust boundaries and data flows are considered only late. STRIDE and related models help sort threats before implementation. The full discussion is in the [note on threat modelling](07_threat_modelling_and_risk_analysis.en.md).
 
-Security belongs in planning, design, implementation, testing, release and operations. Useful controls include code review, static analysis (SAST), dynamic tests (DAST), dependency checks, secret scanning and targeted security tests. No single tool covers every risk. The development process is in the [note on DevSecOps](05_devsecops_shift_left_und_cicd.en.md).
+Security belongs in planning, design, implementation, testing, release and operations. Useful controls include code review, static analysis (SAST), dynamic tests (DAST), dependency checks, secret scanning and targeted security tests. No single tool covers every risk. The development process is in the [note on DevSecOps](05_devsecops_shift_left_and_cicd.en.md).
 
 ## Key points
 

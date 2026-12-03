@@ -6,16 +6,16 @@ This folder holds my own study notes for the module on the security of data and 
 
 ## Learning path
 
-1. [Security fundamentals and database security](01_sicherheitsgrundlagen_und_datenbanken.en.md)
-2. [Encryption, hashing and key management](02_verschluesselung_hashing_und_schluessel.en.md)
-3. [Application attacks and protection](03_angriffe_webanwendungen_und_schutz.en.md)
-4. [Secure email and network communication](04_sichere_email_und_kommunikation.en.md)
-5. [DevSecOps, shift left and CI/CD](05_devsecops_shift_left_und_cicd.en.md)
-6. [Original exercises and self-check](06_uebungen_und_pruefungscheck.en.md)
-7. [Threat modelling and risk analysis](07_bedrohungsmodellierung.en.md)
-8. [Backup and recovery](08_datensicherung_und_recovery.en.md)
-9. [Secure design and testing](09_sicheres_design_und_testen.en.md)
-10. [Standard software and the EU AI Act](10_standardsoftware_und_ki_verordnung.en.md)
+1. [Security fundamentals and database security](01_security_fundamentals_and_database_security.en.md)
+2. [Encryption, hashing and key management](02_encryption_hashing_and_key_management.en.md)
+3. [Application attacks and protection](03_application_attacks_and_protection.en.md)
+4. [Secure email and network communication](04_secure_email_and_network_communication.en.md)
+5. [DevSecOps, shift left and CI/CD](05_devsecops_shift_left_and_cicd.en.md)
+6. [Original exercises and self-check](06_exercises_and_self_check.en.md)
+7. [Threat modelling and risk analysis](07_threat_modelling_and_risk_analysis.en.md)
+8. [Backup and recovery](08_backup_and_recovery.en.md)
+9. [Secure design and testing](09_secure_design_and_testing.en.md)
+10. [Standard software and the EU AI Act](10_standard_software_and_eu_ai_act.en.md)
 
 ## What the module covers
 
