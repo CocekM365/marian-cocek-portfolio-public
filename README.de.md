@@ -24,7 +24,7 @@ flowchart LR
   END["Endgeräte"]
   P03["03 Autopilot"]
   P15["15 WDAC Audit-Modus"]
-  P21["21 Autopilot-Namen"]
+  P21["21 Autopilot-Namen (Teil 1)"]
   P17["17 App-Inventar"]
   P04["04 Apple nach Intune"]
   P01["01 Support-Kern"]
@@ -105,7 +105,17 @@ Umfang und Grenzen: Das Gate ist eine Schranke gegen bekannte Muster und keine L
 
 Ausprobieren: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/Invoke-CiGate.ps1 -SourcePath projects/02-powershell-modules-devsecops-ci/code/examples/scripts-red -OutputPath out/red`
 
-### Neu: WDAC im Audit-Modus und Windows Hello for Business
+### Neu: Eindeutige, aufsteigende Gerätenamen mit Autopilot (Teil 1)
+
+[projects/21-autopilot-sequential-device-naming](projects/21-autopilot-sequential-device-naming/README.de.md)
+
+Die Lösung läuft produktiv. Neue Geräte sollen über Autopilot hybrid eingerichtet werden und eine eindeutige, aufsteigende Inventarnummer bekommen. Beim Microsoft Entra Join kann Autopilot den Namen über %SERIAL% oder %RAND:x% bilden. Im Hybrid-Join ist die Vorlage ausgegraut, das Domain-Join-Profil vergibt nur Präfix plus Zufallszeichen. Ich habe die Vergabe deshalb außerhalb von Autopilot entworfen: CSV, lesender Abgleich mit Entra ID und Intune über Graph, Nummer nach der höchsten belegten, Lücken bleiben bewusst leer. In der Vorabbereitstellung (White Glove) wird der Domänenbeitritt mit dem Zufallsnamen aus dem Domain-Join-Profil abgeschlossen. Danach benennt eine Win32-App das Gerät um und startet es neu.
+
+![Gesamtüberblick: CSV, Graph, Entra ID, Intune und Win32-App bis zum benannten Gerät](projects/21-autopilot-sequential-device-naming/images/autopilot-architecture-overview.png)
+
+Das Repository zeigt die Namenslogik mit neutralen Testdaten, weil Firmendaten nicht öffentlich gehören. Paketbau, Upload und Hybrid-Join sind beschrieben und stehen nicht als Code in diesem Ordner. Teil 2 ist eine CI/CD-Pipeline mit Test-VM und Snapshot-Reset, geplant und noch nicht gebaut. Die Rename-App selbst steht in [Projekt 03](projects/03-autopilot-intune-app-deployment/README.de.md).
+
+### WDAC im Audit-Modus und Windows Hello for Business
 
 [Projekt 15](projects/15-wdac-audit-mode-codeintegrity/README.de.md) wertet CodeIntegrity-Ereignisse aus und lädt die CSV per Graph mit einer auf eine Site begrenzten Berechtigung hoch. [Projekt 16](projects/16-whfb-cloud-kerberos-trust/README.de.md) prüft die Bereitschaft für Cloud Kerberos Trust und trennt dabei Befund und nicht prüfbar.
 
@@ -129,7 +139,7 @@ Ausprobieren: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci
 | 16 | [Windows Hello for Business mit Cloud Kerberos Trust](projects/16-whfb-cloud-kerberos-trust/README.de.md) | Bereitschaftsprüfung für Geräte und Mandant |
 | 17 | [Anwendungsinventar und Update-Erkennung](projects/17-app-inventory-update-detection/README.de.md) | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
 | 19 | [Studienarbeit: Skriptablage nach Git](projects/19-thesis-script-share-to-git-devops/README.de.md) | Methodenbeschreibung, Skriptinventar |
-| 21 | [Windows Autopilot: fortlaufende Gerätenamen](projects/21-autopilot-sequential-device-naming/README.de.md) | Abgleich CSV, Entra ID und Intune per Graph, nächste freie Nummer ohne Lücken zu füllen, Plan vor Anwendung |
+| 21 | [Windows Autopilot: eindeutige, aufsteigende Gerätenamen (Teil 1)](projects/21-autopilot-sequential-device-naming/README.de.md) | im Einsatz, Abgleich CSV, Entra ID und Intune per Graph, Nummer nach der höchsten belegten ohne Lücken zu füllen, Win32-App nach Hybrid-Join |
 
 ## Weitere Bereiche
 
