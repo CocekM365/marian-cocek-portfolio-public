@@ -10,7 +10,7 @@ Die Lösung läuft produktiv. Das Repository zeigt die Namenslogik mit neutralen
 
 Neue Notebooks sollten über Windows Autopilot hybrid eingerichtet werden und einen Namen mit eindeutiger, aufsteigender Inventarnummer bekommen, zum Beispiel PC-0042. Das Präfix ist hier ein Platzhalter.
 
-Bei Entra Join kann Autopilot den Namen über %SERIAL% oder %RAND:x% setzen. x legt die Anzahl der Zufallsziffern fest. Im Hybrid-Join ist diese Vorlage im Autopilot-Profil ausgegraut. Das Domain-Join-Profil nimmt nur ein Präfix, die restlichen Zeichen werden zufällig vergeben. %SERIAL% steht dort nicht zur Verfügung. Siehe [Autopilot-Profile](https://learn.microsoft.com/en-us/autopilot/profiles) und [Domain-Join-Profil](https://learn.microsoft.com/en-us/mem/intune/configuration/domain-join-configure).
+Beim Microsoft Entra Join kann Autopilot den Namen über %SERIAL% oder %RAND:x% setzen. x legt die Anzahl der Zufallsziffern fest. Im Hybrid-Join ist diese Vorlage im Autopilot-Profil ausgegraut. Das Domain-Join-Profil nimmt nur ein Präfix, die restlichen Zeichen werden zufällig vergeben. %SERIAL% steht dort nicht zur Verfügung. Siehe [Autopilot-Profile](https://learn.microsoft.com/en-us/autopilot/profiles) und [Domain-Join-Profil](https://learn.microsoft.com/en-us/mem/intune/configuration/domain-join-configure).
 
 Früher hing der Name davon ab, wer das Gerät aufgesetzt hat. Ich habe die Vergabe außerhalb von Autopilot entworfen und automatisiert. Die Lösung ist im Einsatz.
 
@@ -30,17 +30,17 @@ Graph nutze ich nur lesend. Der Abgleich braucht Lesezugriff auf Autopilot-Ident
 
 Ohne `-Apply` entsteht nur ein Plan. Mit `-Apply` wird nur angehängt, die alte Datei wird vorher gesichert. Eine leere Geräteliste oder eine fehlende Graph-Antwort bricht den Lauf ab. Eine leere Antwort darf nicht als "nichts zu tun" gelten.
 
-Die Umbenennung läuft als Win32-App nach dem Hybrid-Join in der Vorabbereitstellung (White Glove). Den Namen tippt niemand mehr ein. Bereinigt wird nur nach einem Dry-Run. Der Plan dafür steht in Projekt 03.
+Die Umbenennung läuft als Win32-App nach dem Hybrid-Join in der Vorabbereitstellung (White Glove). Den Namen tippt niemand mehr ein. Bereinigt wird erst nach Prüfung des Dry-Runs. Der Plan dafür steht in Projekt 03.
 
-Die CSV ist UTF-8 mit BOM, damit Windows PowerShell 5.1 sie richtig liest. Der Quelltext bleibt reines ASCII. Seriennummern mit Sonderzeichen lehne ich ab, damit eine Zeile die CSV nicht verlassen kann.
+Die CSV ist UTF-8 mit BOM, damit Windows PowerShell 5.1 sie richtig liest. Der Quelltext bleibt reines ASCII. Seriennummern mit Sonderzeichen lehne ich ab, damit eine Seriennummer die CSV-Struktur nicht verändern kann.
 
 ## Komponenten und Datenfluss
 
 ```mermaid
 flowchart LR
   CSV["CSV<br/>Seriennummer und Name"]
-  GRAPH["Abgleich per Graph<br/>Entra ID und Intune"]
-  NUM["Nächste freie Nummer<br/>Lücken bleiben leer"]
+  GRAPH["Graph-Abfragen<br/>Autopilot-Identitäten, Entra ID und Intune"]
+  NUM["Nummer nach der höchsten belegten<br/>Lücken bleiben leer"]
   JOIN["Hybrid-Join in der<br/>Vorabbereitstellung<br/>(White Glove)"]
   APP["Win32-App<br/>setzt den Namen"]
   CSV --> NUM
@@ -122,7 +122,8 @@ flowchart LR
   REG["Registrierung<br/>Hardware-Hash in Autopilot<br/>Gruppentag setzen"]
   GRP["Dynamische Gerätegruppe<br/>Autopilot- und Join-Profil<br/>hängen an der Gruppe"]
   PRE["Vorabbereitstellung<br/>(White Glove)"]
-  CON{"Intune Connector für Active Directory<br/>und Domain Controller<br/>erreichbar?"}
+  CON{"Intune Connector für Active Directory<br/>verfügbar?"}
+  DC{"Gerät erreicht Domänencontroller?"}
   JOIN["Hybrid-Join<br/>Gerät tritt der Domäne bei<br/>und kommt in Intune"]
   JFAIL["Join scheitert<br/>noch vor dem Rename"]
   ESP["Enrollment Status Page<br/>nur nötige Win32-Apps<br/>blockieren"]
@@ -133,8 +134,10 @@ flowchart LR
   REG --> GRP
   GRP --> PRE
   PRE --> CON
-  CON -->|ja| JOIN
   CON -->|nein| JFAIL
+  CON -->|ja| DC
+  DC -->|ja| JOIN
+  DC -->|nein| JFAIL
   JOIN --> ESP
   CSVN --> APP
   ESP --> APP
@@ -148,7 +151,7 @@ flowchart LR
   classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
   classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
   class REG,GRP,PRE gray;
-  class CON amber;
+  class CON,DC amber;
   class JOIN,ESP blue;
   class JFAIL red;
   class CSVN violet;
@@ -160,7 +163,7 @@ flowchart LR
 
 Zielplattform ist Windows PowerShell 5.1. Die Tests laufen mit PowerShell 7 unter Linux. Windows PowerShell 5.1 ist in diesem Repository nicht getestet.
 
-Graph-Abfragen müssen unter der PowerShell-Version laufen, die das benötigte Modul laden kann. Das Modul spricht Graph nur über GET. Der Transport wird von außen übergeben.
+Graph-Abfragen müssen unter der PowerShell-Version laufen, die das benötigte Modul laden kann. Der veröffentlichte Code fragt Graph nur über GET ab. Der Transport wird von außen übergeben.
 
 Die drei Abfragen brauchen mindestens diese Leserechte, jeweils als Anwendungs- oder delegierte Berechtigung:
 
@@ -182,7 +185,7 @@ Die Umbenennung schlug mit Fehler 1603 fehl, weil ein vorhandenes AD-Computerkon
 
 Der Hybrid-Join setzt einen verfügbaren Intune Connector für Active Directory voraus. Der Hybrid-Join muss stehen, bevor die Rename-App läuft.
 
-Bereinigt wird nur nach einem Dry-Run. Verwaiste Objekte werden mit engem Filter und Restore-Check angefasst, der Autopilot-Hash und das verknüpfte Entra-Gerät bleiben stehen. Der Plan dafür steht in Projekt 03.
+Bereinigt wird erst nach Prüfung des Dry-Runs. Verwaiste Objekte werden mit engem Filter und Restore-Check angefasst, der Autopilot-Hash und das verknüpfte Entra-Gerät bleiben stehen. Der Plan dafür steht in Projekt 03.
 
 Bei Hybrid kann es vorübergehend zwei Entra-Geräteobjekte geben: das durch Autopilot vorbereitete Objekt und das später synchronisierte Hybrid-Objekt. Im ESP blockieren nur die nötigen Apps, alles andere darf nachlaufen. Nach dem Paketbau blieben Upload, Erkennung, Zuweisung und Neustart im Betrieb Handarbeit.
 

@@ -22,7 +22,7 @@ Projekte mit synthetischen Daten aus den Bereichen Endpoint Management, Microsof
 | 16 | [Windows Hello for Business mit Cloud Kerberos Trust](16-whfb-cloud-kerberos-trust/README.de.md) | Bereitschaftsprüfung für Geräte und Mandant |
 | 17 | [Anwendungsinventar und Update-Erkennung](17-app-inventory-update-detection/README.de.md) | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
 | 19 | [Studienarbeit: Skriptablage nach Git](19-thesis-script-share-to-git-devops/README.de.md) | Methodenbeschreibung, Skriptinventar |
-| 21 | [Windows Autopilot: eindeutige, aufsteigende Gerätenamen (Teil 1)](21-autopilot-sequential-device-naming/README.de.md) | im Einsatz, Abgleich CSV, Entra ID und Intune per Graph, nächste freie Nummer ohne Lücken zu füllen, Win32-App nach Hybrid-Join |
+| 21 | [Windows Autopilot: eindeutige, aufsteigende Gerätenamen (Teil 1)](21-autopilot-sequential-device-naming/README.de.md) | im Einsatz, Abgleich CSV, Entra ID und Intune per Graph, Nummer nach der höchsten belegten ohne Lücken zu füllen, Win32-App nach Hybrid-Join |
 
 Die Nummern folgen der ursprünglichen Projektliste. Lücken in der Nummerierung sind gewollt.
 

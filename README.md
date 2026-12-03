@@ -109,7 +109,7 @@ Try it: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/
 
 [projects/21-autopilot-sequential-device-naming](projects/21-autopilot-sequential-device-naming/README.en.md)
 
-The solution runs in production. New devices should be set up hybrid through Autopilot and get a unique, ascending inventory number. With Entra join, Autopilot can build the name from %SERIAL% or %RAND:x%. With hybrid join, the template is greyed out, and the Domain Join profile only assigns a prefix plus random characters. I therefore designed the assignment outside of Autopilot: a CSV, a read-only reconciliation with Entra ID and Intune through Graph, the next free number, and gaps left empty on purpose. A Win32 app sets the name after the hybrid join during pre-provisioning (White Glove).
+The solution runs in production. New devices should be set up hybrid through Autopilot and get a unique, ascending inventory number. With Microsoft Entra join, Autopilot can build the name from %SERIAL% or %RAND:x%. With hybrid join, the template is greyed out, and the Domain Join profile only assigns a prefix plus random characters. I therefore designed the assignment outside of Autopilot: a CSV, a read-only reconciliation with Entra ID and Intune through Graph, the number after the highest one in use, and gaps left empty on purpose. A Win32 app sets the name after the hybrid join during pre-provisioning (White Glove).
 
 ![Overview: CSV, Graph, Entra ID, Intune and Win32 app up to the named device](projects/21-autopilot-sequential-device-naming/images/autopilot-architecture-overview.png)
 
@@ -139,7 +139,7 @@ The repository shows the naming logic with neutral test data, because company da
 | 16 | [Windows Hello for Business with cloud Kerberos trust](projects/16-whfb-cloud-kerberos-trust/README.en.md) | readiness check for devices and tenant |
 | 17 | [Application inventory and update detection](projects/17-app-inventory-update-detection/README.en.md) | normalising, minimum versions, read-only batch requests |
 | 19 | [Study paper: script share to Git](projects/19-thesis-script-share-to-git-devops/README.en.md) | method description, script inventory |
-| 21 | [Windows Autopilot: unique, ascending device names (part 1)](projects/21-autopilot-sequential-device-naming/README.en.md) | in production use, reconciling CSV, Entra ID and Intune through Graph, next free number without filling gaps, Win32 app after hybrid join |
+| 21 | [Windows Autopilot: unique, ascending device names (part 1)](projects/21-autopilot-sequential-device-naming/README.en.md) | in production use, reconciling CSV, Entra ID and Intune through Graph, number after the highest in use without filling gaps, Win32 app after hybrid join |
 
 ## More areas
 
