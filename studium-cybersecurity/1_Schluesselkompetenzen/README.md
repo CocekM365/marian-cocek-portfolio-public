@@ -10,7 +10,7 @@ This section contains my original notes and reflections on transferable competen
 
 ## Learning notes
 
-No notes published yet.
+I have published my own notes on academic research and writing. I will add the other topics as I work through them.
 
 ## Content policy
 
