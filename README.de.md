@@ -24,6 +24,7 @@ flowchart LR
   END["Endgeräte"]
   P03["03 Autopilot"]
   P15["15 WDAC Audit-Modus"]
+  P21["21 Autopilot-Namen"]
   P17["17 App-Inventar"]
   P04["04 Apple nach Intune"]
   P01["01 Support-Kern"]
@@ -46,6 +47,7 @@ flowchart LR
   END --> P03
   END --> P15
   END --> P17
+  END --> P21
   END --> P04
   END --> P01
   AUT --> P02
@@ -63,7 +65,7 @@ flowchart LR
   classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
   classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
   class SEC,P06 blue;
-  class P05,P16,P03,P15,P02 green;
+  class P05,P16,P03,P15,P02,P21 green;
   class AUT,P14 amber;
   class COL,P07,P10,P11,P12,P13 red;
   class END,P17,P04,P01 violet;
@@ -127,6 +129,7 @@ Ausprobieren: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci
 | 16 | [Windows Hello for Business mit Cloud Kerberos Trust](projects/16-whfb-cloud-kerberos-trust/README.de.md) | Bereitschaftsprüfung für Geräte und Mandant |
 | 17 | [Anwendungsinventar und Update-Erkennung](projects/17-app-inventory-update-detection/README.de.md) | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
 | 19 | [Studienarbeit: Skriptablage nach Git](projects/19-thesis-script-share-to-git-devops/README.de.md) | Methodenbeschreibung, Skriptinventar |
+| 21 | [Windows Autopilot: fortlaufende Gerätenamen](projects/21-autopilot-sequential-device-naming/README.de.md) | Abgleich CSV, Entra ID und Intune per Graph, nächste freie Nummer ohne Lücken zu füllen, Plan vor Anwendung |
 
 ## Weitere Bereiche
 
@@ -143,7 +146,7 @@ pwsh -NoProfile -File tools/Invoke-PortfolioTests.ps1
 pwsh -NoProfile -File tools/Test-PortfolioHygiene.ps1
 ```
 
-Der erste Aufruf führt alle Pester-Tests und PSScriptAnalyzer aus, aktuell 258 Tests in den Projekten. Der zweite durchsucht das Repository nach Daten, die nicht veröffentlicht werden sollen, etwa GUIDs, Mail-Adressen, UNC-Pfaden und fremden Domains. Der GitHub-Actions-Workflow führt beides aus.
+Der erste Aufruf führt alle Pester-Tests und PSScriptAnalyzer aus, aktuell 287 Tests in den Projekten. Der zweite durchsucht das Repository nach Daten, die nicht veröffentlicht werden sollen, etwa GUIDs, Mail-Adressen, UNC-Pfaden und fremden Domains. Der GitHub-Actions-Workflow führt beides aus.
 
 ## Regeln für öffentliche Inhalte
 

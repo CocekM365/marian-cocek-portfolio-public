@@ -1,0 +1,33 @@
+1. Numbers in use (CSV, Entra ID and Intune together)
+1, 2, 3, 5, 7
+
+2. Plan for group tag Standard, nothing is written
+
+SerialNumber ComputerName Action Source
+------------ ------------ ------ ------
+LAB-SN-001   PC-0001      Keep   CSV
+LAB-SN-002   PC-0002      Keep   CSV
+LAB-SN-003   PC-0003      Keep   CSV
+LAB-SN-004   PC-0008      New    Next free number
+LAB-SN-005   PC-0005      Adopt  Entra ID
+LAB-SN-006   PC-0009      New    Next free number
+LAB-SN-007   PC-0007      Adopt  Intune
+LAB-SN-008   PC-0010      New    Next free number
+
+3. Apply, existing lines stay and new rows are appended
+Rows added: 5, backup written: True
+SerialNumber,ComputerName
+LAB-SN-001,PC-0001
+LAB-SN-002,PC-0002
+LAB-SN-003,PC-0003
+LAB-SN-004,PC-0008
+LAB-SN-005,PC-0005
+LAB-SN-006,PC-0009
+LAB-SN-007,PC-0007
+LAB-SN-008,PC-0010
+
+4. Second run on the same data changes nothing
+Rows to add: 0
+
+5. Graph without a session
+Stopped: No answer from Graph for /v1.0/deviceManagement/windowsAutopilotDeviceIdentities. Not signed in or module missing?

@@ -24,6 +24,7 @@ flowchart LR
   END["Endpoints"]
   P03["03 Autopilot"]
   P15["15 WDAC audit mode"]
+  P21["21 Autopilot naming"]
   P17["17 App inventory"]
   P04["04 Apple to Intune"]
   P01["01 Support core"]
@@ -46,6 +47,7 @@ flowchart LR
   END --> P03
   END --> P15
   END --> P17
+  END --> P21
   END --> P04
   END --> P01
   AUT --> P02
@@ -63,7 +65,7 @@ flowchart LR
   classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
   classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
   class SEC,P06 blue;
-  class P05,P16,P03,P15,P02 green;
+  class P05,P16,P03,P15,P02,P21 green;
   class AUT,P14 amber;
   class COL,P07,P10,P11,P12,P13 red;
   class END,P17,P04,P01 violet;
@@ -127,6 +129,7 @@ Try it: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/
 | 16 | [Windows Hello for Business with cloud Kerberos trust](projects/16-whfb-cloud-kerberos-trust/README.en.md) | readiness check for devices and tenant |
 | 17 | [Application inventory and update detection](projects/17-app-inventory-update-detection/README.en.md) | normalising, minimum versions, read-only batch requests |
 | 19 | [Study paper: script share to Git](projects/19-thesis-script-share-to-git-devops/README.en.md) | method description, script inventory |
+| 21 | [Windows Autopilot: sequential device names](projects/21-autopilot-sequential-device-naming/README.en.md) | reconciling CSV, Entra ID and Intune through Graph, next free number without filling gaps, plan before apply |
 
 ## More areas
 
@@ -143,7 +146,7 @@ pwsh -NoProfile -File tools/Invoke-PortfolioTests.ps1
 pwsh -NoProfile -File tools/Test-PortfolioHygiene.ps1
 ```
 
-The first call runs all Pester tests and PSScriptAnalyzer, currently 258 tests in the projects. The second scans the repository for data that must not be published, such as GUIDs, mail addresses, UNC paths and foreign domains. The GitHub Actions workflow runs both.
+The first call runs all Pester tests and PSScriptAnalyzer, currently 287 tests in the projects. The second scans the repository for data that must not be published, such as GUIDs, mail addresses, UNC paths and foreign domains. The GitHub Actions workflow runs both.
 
 ## Public content policy
 
