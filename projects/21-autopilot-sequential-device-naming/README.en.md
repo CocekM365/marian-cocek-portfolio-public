@@ -1,34 +1,36 @@
-# Windows Autopilot: sequential device names from CSV and Graph (part 1)
+# Windows Autopilot: unique, ascending device names from CSV and Graph (part 1)
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-The solution runs in production. This repository shows the naming logic with neutral test data, because company data does not belong in public. The code is written for Windows PowerShell 5.1 and tested with PowerShell 7 on Linux.
+The solution runs in production. This repository shows the naming logic with neutral test data, because company data does not belong in public. The target platform is Windows PowerShell 5.1. The tests run with PowerShell 7 on Linux. Windows PowerShell 5.1 is not tested in this repository.
 
 ![Overview: CSV, Microsoft Graph, Entra ID, Intune and Win32 app up to the named device](images/autopilot-architecture-overview.png)
 
 ## Starting point and requirement
 
-New laptops were meant to be set up hybrid through Windows Autopilot and to get a name with a sequential inventory number, for example PC-0042. The prefix here is a placeholder.
+New laptops were meant to be set up hybrid through Windows Autopilot and to get a name with a unique, ascending inventory number, for example PC-0042. The prefix here is a placeholder.
 
-With Entra join, Autopilot can set the name from a template, with %SERIAL% or %RAND%. With hybrid join, that template is greyed out in the Autopilot profile. The Domain Join profile only takes a prefix, and the remaining characters are generated at random. %SERIAL% is not available there. See [Autopilot profiles](https://learn.microsoft.com/en-us/autopilot/profiles) and the [Domain Join profile](https://learn.microsoft.com/en-us/mem/intune/configuration/domain-join-configure).
+With Entra join, Autopilot can set the name from a template, with %SERIAL% or %RAND:x%. x sets the number of random digits. With hybrid join, that template is greyed out in the Autopilot profile. The Domain Join profile only takes a prefix, and the remaining characters are generated at random. %SERIAL% is not available there. See [Autopilot profiles](https://learn.microsoft.com/en-us/autopilot/profiles) and the [Domain Join profile](https://learn.microsoft.com/en-us/mem/intune/configuration/domain-join-configure).
 
-Before that, the name depended on who set the device up. I designed the assignment outside of Autopilot and automated it. The solution is in production use. At the start there were 40 devices.
+Before that, the name depended on who set the device up. I designed the assignment outside of Autopilot and automated it. The solution is in production use.
+
+Hybrid join is a requirement of the existing environment here. For new devices, Microsoft recommends cloud-native Microsoft Entra join.
 
 The rename app, the detection marker and the cleanup plan are described in [project 03](../03-autopilot-intune-app-deployment/README.en.md).
 
 ## Architecture decisions
 
-I placed the number outside of Intune, because the hybrid profile cannot issue a sequential inventory number.
+I placed the number outside of Intune, because the hybrid profile cannot issue a unique, ascending inventory number.
 
 Reconciliation uses three sources: the existing CSV, Entra ID and Intune. I discarded the first approach of simply counting up the list. Entra ID already held numbers that were missing from the list. A new device could otherwise have received a name that another device already carries. A number is therefore in use when it appears in the union of all three sources.
 
 Existing CSV rows stay. If a device already has a valid name in Entra ID or Intune, the plan adopts that name, Entra ID before Intune. Only when both are missing does it assign the highest number in use plus one. I deliberately do not fill gaps. A free number may belong to a device that is just out of service. Two devices with the same number are a conflict, and then nothing is written.
 
-Graph is used read-only. The reconciliation only needs read access to Autopilot identities, Entra devices and Intune devices. Applying the CSV and uploading the app stay manual.
+Graph is used read-only. The reconciliation only needs read access to Autopilot identities, Entra devices and Intune devices. Applying the plan to the CSV and uploading the app stay manual.
 
 Without `-Apply` the result is only a plan. With `-Apply` rows are only appended, and the old file is backed up first. An empty device list or a missing Graph answer stops the run. An empty answer must not be treated as "nothing to do".
 
-A Win32 app sets the name after the hybrid join during pre-provisioning (White Glove). Nobody types the name in by hand. Cleanup runs only after a dry run. The plan for that is in project 03.
+The rename runs as a Win32 app after the hybrid join during pre-provisioning (White Glove). Nobody types the name in by hand. Cleanup runs only after a dry run. The plan for that is in project 03.
 
 The CSV is UTF-8 with BOM so Windows PowerShell 5.1 reads it correctly. The source text stays plain ASCII. I reject serial numbers with special characters, so a row cannot leave the CSV.
 
@@ -41,7 +43,7 @@ flowchart LR
   NUM["Next free number<br/>gaps stay empty"]
   JOIN["Hybrid join during<br/>pre-provisioning<br/>(White Glove)"]
   APP["Win32 app<br/>sets the name"]
-  CSV --> GRAPH
+  CSV --> NUM
   GRAPH --> NUM
   NUM --> JOIN
   JOIN --> APP
@@ -156,9 +158,9 @@ flowchart LR
 
 ## Prerequisites
 
-The published code is written for Windows PowerShell 5.1. The tests in this repository run with PowerShell 7 on Linux.
+The target platform is Windows PowerShell 5.1. The tests run with PowerShell 7 on Linux. Windows PowerShell 5.1 is not tested in this repository.
 
-A run against a tenant needs the Microsoft Graph module under the PowerShell version that can load it. The module talks to Graph only through GET. The transport is injected from the outside.
+Graph queries must run under the PowerShell version that can load the required module. The module talks to Graph only through GET. The transport is injected from the outside.
 
 The three queries need at least these read permissions, each as an application or delegated permission:
 
@@ -172,23 +174,23 @@ The file has the columns `SerialNumber` and `ComputerName` and is written as UTF
 
 ## Operations and production failures
 
-I saw these points in production use, at the start on 40 devices.
+I observed these points in production use.
 
-PowerShell 5.1 without the Graph module returned 0 devices. Graph queries belong under the PowerShell version that has the required module. Without a sign-in the script must not carry on with an empty list. In the published code, `Get-DeviceInventory` then stops with an error message.
+PowerShell 5.1 without the Graph module returned 0 devices. Graph queries must run under the PowerShell version that can load the required module. Without a sign-in the script must not carry on with an empty list. In the published code, `Get-DeviceInventory` then stops with an error message.
 
-The rename failed with error 1603. The cause found was an old AD computer account with a BitLocker child object. An old account with dependent objects can block the rename. That depends on the environment and is not reproduced in the test data.
+The rename failed with error 1603. An existing AD computer account with dependent objects blocked the rename. That depends on the environment and is not reproduced in the test data.
 
-The join failed when the Intune Connector for Active Directory was missing. The hybrid join has to be in place before the rename app runs. Without a working connector the process never reaches the rename.
+Hybrid join requires an available Intune Connector for Active Directory. The hybrid join has to be in place before the rename app runs.
 
 Cleanup runs only after a dry run. Orphaned objects are handled with a narrow filter and a restore check, and the Autopilot hash and the linked Entra device stay. The plan for this is in project 03.
 
-With hybrid, two Entra device objects are normal: the preparation by Autopilot and later the synced hybrid object. In the ESP only the required apps block, and everything else may follow later. After the package was built, upload, detection, assignment and restart were still manual work in operation.
+With hybrid join, there can temporarily be two Entra device objects: the object prepared by Autopilot and the hybrid object synced later. In the ESP only the required apps block, and everything else may follow later. After the package was built, upload, detection, assignment and restart were still manual work in operation.
 
 ## Limits
 
 Graph is queried read-only. The module writes nothing to the tenant. Devices without a domain join, that exist only in Entra ID, are not covered by the scheme. The prefix PC- and all serial numbers in this repository are placeholders.
 
-Windows PowerShell 5.1 is the stated target and is not tested in this repository. A run against a real tenant, Intune or Autopilot is also not tested here.
+Windows PowerShell 5.1 is not tested in this repository. A run against a real tenant, Intune or Autopilot is also not tested here.
 
 ## What the tests cover
 

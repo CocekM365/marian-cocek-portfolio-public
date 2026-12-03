@@ -105,11 +105,11 @@ Umfang und Grenzen: Das Gate ist eine Schranke gegen bekannte Muster und keine L
 
 Ausprobieren: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/Invoke-CiGate.ps1 -SourcePath projects/02-powershell-modules-devsecops-ci/code/examples/scripts-red -OutputPath out/red`
 
-### Neu: Fortlaufende Gerätenamen mit Autopilot (Teil 1)
+### Neu: Eindeutige, aufsteigende Gerätenamen mit Autopilot (Teil 1)
 
 [projects/21-autopilot-sequential-device-naming](projects/21-autopilot-sequential-device-naming/README.de.md)
 
-Die Lösung läuft produktiv. Neue Geräte sollen über Autopilot hybrid eingerichtet werden und eine fortlaufende Inventarnummer bekommen. Bei Entra Join kann Autopilot den Namen über %SERIAL% oder %RAND% bilden. Im Hybrid-Join ist die Vorlage ausgegraut, das Domain-Join-Profil vergibt nur Präfix plus Zufallszeichen. Ich habe die Vergabe deshalb außerhalb von Autopilot entworfen: CSV, lesender Abgleich mit Entra ID und Intune über Graph, nächste freie Nummer, Lücken bleiben bewusst leer. Eine Win32-App setzt den Namen nach dem Hybrid-Join in der Vorabbereitstellung (White Glove).
+Die Lösung läuft produktiv. Neue Geräte sollen über Autopilot hybrid eingerichtet werden und eine eindeutige, aufsteigende Inventarnummer bekommen. Bei Entra Join kann Autopilot den Namen über %SERIAL% oder %RAND:x% bilden. Im Hybrid-Join ist die Vorlage ausgegraut, das Domain-Join-Profil vergibt nur Präfix plus Zufallszeichen. Ich habe die Vergabe deshalb außerhalb von Autopilot entworfen: CSV, lesender Abgleich mit Entra ID und Intune über Graph, nächste freie Nummer, Lücken bleiben bewusst leer. Eine Win32-App setzt den Namen nach dem Hybrid-Join in der Vorabbereitstellung (White Glove).
 
 ![Gesamtüberblick: CSV, Graph, Entra ID, Intune und Win32-App bis zum benannten Gerät](projects/21-autopilot-sequential-device-naming/images/autopilot-architecture-overview.png)
 
@@ -139,7 +139,7 @@ Das Repository zeigt die Namenslogik mit neutralen Testdaten, weil Firmendaten n
 | 16 | [Windows Hello for Business mit Cloud Kerberos Trust](projects/16-whfb-cloud-kerberos-trust/README.de.md) | Bereitschaftsprüfung für Geräte und Mandant |
 | 17 | [Anwendungsinventar und Update-Erkennung](projects/17-app-inventory-update-detection/README.de.md) | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
 | 19 | [Studienarbeit: Skriptablage nach Git](projects/19-thesis-script-share-to-git-devops/README.de.md) | Methodenbeschreibung, Skriptinventar |
-| 21 | [Windows Autopilot: fortlaufende Gerätenamen (Teil 1)](projects/21-autopilot-sequential-device-naming/README.de.md) | im Einsatz, Abgleich CSV, Entra ID und Intune per Graph, nächste freie Nummer ohne Lücken zu füllen, Win32-App nach Hybrid-Join |
+| 21 | [Windows Autopilot: eindeutige, aufsteigende Gerätenamen (Teil 1)](projects/21-autopilot-sequential-device-naming/README.de.md) | im Einsatz, Abgleich CSV, Entra ID und Intune per Graph, nächste freie Nummer ohne Lücken zu füllen, Win32-App nach Hybrid-Join |
 
 ## Weitere Bereiche
 
