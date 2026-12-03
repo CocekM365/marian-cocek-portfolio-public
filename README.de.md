@@ -1,5 +1,7 @@
 # Marian Cocek
 
+[![CI](https://github.com/CocekM365/marian-cocek-portfolio-public/actions/workflows/ci.yml/badge.svg)](https://github.com/CocekM365/marian-cocek-portfolio-public/actions/workflows/ci.yml)
+
 Infrastructure & Security Engineer, Microsoft Endpoint Management, Microsoft Security, PowerShell-Automatisierung
 
 > Sprache: Deutsch · [English version](README.md) · [Sprachführer](LANGUAGES.md)
