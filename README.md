@@ -109,7 +109,7 @@ Try it: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/
 
 [projects/21-autopilot-sequential-device-naming](projects/21-autopilot-sequential-device-naming/README.en.md)
 
-The solution runs in production. New devices should be set up hybrid through Autopilot and get a unique, ascending inventory number. With Microsoft Entra join, Autopilot can build the name from %SERIAL% or %RAND:x%. With hybrid join, the template is greyed out, and the Domain Join profile only assigns a prefix plus random characters. I therefore designed the assignment outside of Autopilot: a CSV, a read-only reconciliation with Entra ID and Intune through Graph, the number after the highest one in use, and gaps left empty on purpose. A Win32 app sets the name after the hybrid join during pre-provisioning (White Glove).
+The solution runs in production. New devices should be set up hybrid through Autopilot and get a unique, ascending inventory number. With Microsoft Entra join, Autopilot can build the name from %SERIAL% or %RAND:x%. With hybrid join, the template is greyed out, and the Domain Join profile only assigns a prefix plus random characters. I therefore designed the assignment outside of Autopilot: a CSV, a read-only reconciliation with Entra ID and Intune through Graph, the number after the highest one in use, and gaps left empty on purpose. During pre-provisioning (White Glove), the device first joins the domain with a random name. As soon as it is in the domain, a Win32 app sets the correct name, then a restart follows.
 
 ![Overview: CSV, Graph, Entra ID, Intune and Win32 app up to the named device](projects/21-autopilot-sequential-device-naming/images/autopilot-architecture-overview.png)
 

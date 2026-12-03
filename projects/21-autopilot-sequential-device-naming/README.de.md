@@ -30,7 +30,7 @@ Graph nutze ich nur lesend. Der Abgleich braucht Lesezugriff auf Autopilot-Ident
 
 Ohne `-Apply` entsteht nur ein Plan. Mit `-Apply` wird nur angehängt, die alte Datei wird vorher gesichert. Eine leere Geräteliste oder eine fehlende Graph-Antwort bricht den Lauf ab. Eine leere Antwort darf nicht als "nichts zu tun" gelten.
 
-Die Umbenennung läuft als Win32-App nach dem Hybrid-Join in der Vorabbereitstellung (White Glove). Den Namen tippt niemand mehr ein. Bereinigt wird erst nach Prüfung des Dry-Runs. Der Plan dafür steht in Projekt 03.
+In der Vorabbereitstellung (White Glove) tritt das Gerät zuerst mit einem Zufallsnamen der Domäne bei. Sobald es in der Domäne ist, setzt eine Win32-App den richtigen Namen, danach folgt ein Neustart. Den Namen tippt niemand mehr ein. Bereinigt wird erst nach Prüfung des Dry-Runs. Der Plan dafür steht in Projekt 03.
 
 Die CSV ist UTF-8 mit BOM, damit Windows PowerShell 5.1 sie richtig liest. Der Quelltext bleibt reines ASCII. Seriennummern mit Sonderzeichen lehne ich ab, damit eine Seriennummer die CSV-Struktur nicht verändern kann.
 
@@ -41,7 +41,7 @@ flowchart LR
   CSV["CSV<br/>Seriennummer und Name"]
   GRAPH["Graph-Abfragen<br/>Autopilot-Identitäten, Entra ID und Intune"]
   NUM["Nummer nach der höchsten belegten<br/>Lücken bleiben leer"]
-  JOIN["Hybrid-Join in der<br/>Vorabbereitstellung<br/>(White Glove)"]
+  JOIN["Hybrid-Join mit Zufallsnamen<br/>in der Vorabbereitstellung<br/>(White Glove)"]
   APP["Win32-App<br/>setzt den Namen"]
   CSV --> NUM
   GRAPH --> NUM
@@ -121,28 +121,33 @@ flowchart LR
 flowchart LR
   REG["Registrierung<br/>Hardware-Hash in Autopilot<br/>Gruppentag setzen"]
   GRP["Dynamische Gerätegruppe<br/>Autopilot- und Join-Profil<br/>hängen an der Gruppe"]
-  PRE["Vorabbereitstellung<br/>(White Glove)"]
   CON{"Intune Connector für Active Directory<br/>verfügbar?"}
   DC{"Gerät erreicht Domänencontroller?"}
-  JOIN["Hybrid-Join<br/>Gerät tritt der Domäne bei<br/>und kommt in Intune"]
+  JOIN["Hybrid-Join<br/>mit Zufallsnamen"]
   JFAIL["Join scheitert<br/>noch vor dem Rename"]
-  ESP["Enrollment Status Page<br/>nur nötige Win32-Apps<br/>blockieren"]
   CSVN["Namens-CSV<br/>aus dem Abgleich"]
-  APP["Rename-Win32-App<br/>läuft nach dem Join"]
-  RST["Neustart<br/>der Name wirkt"]
-  DET["Erkennung<br/>Namensschema und<br/>Seriennummer"]
+  APP["Rename-Win32-App<br/>setzt Namen aus CSV"]
+  RST["Neustart"]
+  DET["Erkennung"]
   REG --> GRP
-  GRP --> PRE
-  PRE --> CON
+  GRP --> CON
   CON -->|nein| JFAIL
   CON -->|ja| DC
   DC -->|ja| JOIN
   DC -->|nein| JFAIL
-  JOIN --> ESP
+  JOIN --> APP
   CSVN --> APP
-  ESP --> APP
   APP --> RST
   RST --> DET
+
+  subgraph WG["Vorabbereitstellung (White Glove)"]
+    CON
+    DC
+    JOIN
+    APP
+    RST
+    DET
+  end
 
   classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
   classDef green fill:#e6f4ea,stroke:#188038,color:#174b2b,stroke-width:2px;
@@ -150,12 +155,13 @@ flowchart LR
   classDef red fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d,stroke-width:2px;
   classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
   classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
-  class REG,GRP,PRE gray;
+  class REG,GRP gray;
   class CON,DC amber;
-  class JOIN,ESP blue;
+  class JOIN blue;
   class JFAIL red;
   class CSVN violet;
   class APP,RST,DET green;
+  class WG gray;
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
