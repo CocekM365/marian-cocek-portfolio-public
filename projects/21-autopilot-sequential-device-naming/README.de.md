@@ -6,7 +6,7 @@ Lab-Projekt mit synthetischen Daten. Der Code ist für Windows PowerShell 5.1 ge
 
 ## Kurzbeschreibung
 
-Neue Notebooks sollen über Windows Autopilot hybrid eingerichtet werden und dabei einen Namen mit fortlaufender Inventarnummer bekommen, zum Beispiel PC-0042. Intune kann das nicht. Dieses Projekt rechnet die Nummer außerhalb von Intune aus. Eine CSV ordnet Seriennummern Namen zu, der Abgleich mit Entra ID und Intune läuft über Microsoft Graph, und eine Win32-App setzt den Namen nach dem Domänenbeitritt. Das Vorbild aus der Praxis lief im ersten Rollout mit 40 Geräten, gemeldet am 06.10.2026. Dieses Lab bildet nur die Namenslogik ab.
+Neue Notebooks sollen über Windows Autopilot hybrid eingerichtet werden und dabei einen Namen mit fortlaufender Inventarnummer bekommen, zum Beispiel PC-0042. Intune kann das nicht. Dieses Projekt rechnet die Nummer außerhalb von Intune aus. Eine CSV ordnet Seriennummern Namen zu, der Abgleich mit Entra ID und Intune läuft über Microsoft Graph, und eine Win32-App setzt den Namen nach dem Domänenbeitritt. Das Vorbild aus der Praxis lief im ersten Rollout mit 40 Geräten. Dieses Lab bildet nur die Namenslogik ab.
 
 Die Rename-App selbst, den Erkennungsmarker und den Bereinigungsplan beschreibt [Projekt 03](../03-autopilot-intune-app-deployment/README.de.md). Dieses Projekt ergänzt davon die Frage, woher die Nummern kommen.
 
@@ -14,14 +14,16 @@ Die Rename-App selbst, den Erkennungsmarker und den Bereinigungsplan beschreibt 
 
 ## Problem
 
-Autopilot und Intune können ein Präfix mit Zufallssuffix oder mit der Seriennummer setzen. Eine laufende Nummer lässt sich im Autopilot-Profil nicht einstellen. Wer Inventarnummern braucht, muss sie selbst vergeben. Früher hing der Name davon ab, wer das Gerät aufgesetzt hat.
+Bei Entra Join kann Autopilot den Namen über eine Vorlage setzen, mit %SERIAL% oder %RAND%. Im Hybrid-Join ist diese Vorlage im Autopilot-Profil ausgegraut. Das Domain-Join-Profil nimmt nur ein Präfix, die restlichen Zeichen werden zufällig vergeben. %SERIAL% steht dort nicht zur Verfügung. Eine fortlaufende Inventarnummer muss man deshalb außerhalb von Autopilot vergeben. Früher hing der Name davon ab, wer das Gerät aufgesetzt hat.
+
+Das steht in der Microsoft-Dokumentation zu [Autopilot-Profilen](https://learn.microsoft.com/en-us/autopilot/profiles) und zum [Domain-Join-Profil](https://learn.microsoft.com/en-us/mem/intune/configuration/domain-join-configure).
 
 Der erste Ansatz, die Liste einfach hochzuzählen, funktionierte nicht. In Entra ID waren Nummern schon vergeben, die in der Liste fehlten. Ein Gerät hätte dann einen Namen bekommen, den ein anderes bereits trägt.
 
 ## Umfang und Grenzen
 
 - Im Repository: Zahlenlogik (belegte Nummern, Plan, nächste freie Nummer), CSV mit Sicherung und Anhängen, Lesen der drei Geräte-Listen über einen eingesetzten Graph-Transport, Offline-Demo.
-- Nicht im Repository: Paketbau der Win32-App, Upload in Intune, Zuweisungen, Autopilot-Profile, Intune Connector und Hybrid-Join. Diese Teile stehen im Diagramm und nicht als Code da.
+- Nicht im Repository: Paketbau der Win32-App, Upload in Intune, Zuweisungen, Autopilot-Profile, Intune Connector für Active Directory und Hybrid-Join. Diese Teile stehen im Diagramm und nicht als Code da.
 - Graph wird nur lesend abgefragt (GET). Das Modul schreibt nichts in den Tenant.
 - Geräte ohne Domänenbeitritt, nur in Entra ID, sind im Schema nicht abgedeckt.
 - Der automatisierte End-to-End-Test in einer virtuellen Maschine mit Intune ist geplant und noch nicht umgesetzt. Gebaut ist das Gerüst, nicht der volle Lauf.
@@ -83,16 +85,16 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-Der Ablauf der Bereitstellung, in den der Name eingebettet ist:
+Der Ablauf der Bereitstellung mit Vorabbereitstellung (White Glove), in den der Name eingebettet ist:
 
-![Bereitstellung mit Autopilot, White Glove, Hybrid-Join und Rename-App](images/autopilot-provisioning.png)
+![Bereitstellung mit Autopilot, Vorabbereitstellung (White Glove), Hybrid-Join und Rename-App](images/autopilot-provisioning.png)
 
 ```mermaid
 flowchart LR
   REG["Registrierung<br/>Hardware-Hash in Autopilot<br/>Gruppentag setzen"]
   GRP["Dynamische Gerätegruppe<br/>Autopilot- und Join-Profil<br/>hängen an der Gruppe"]
-  PRE["Vorabbereitstellung<br/>White Glove"]
-  CON{"Intune Connector<br/>und Domain Controller<br/>erreichbar?"}
+  PRE["Vorabbereitstellung<br/>(White Glove)"]
+  CON{"Intune Connector für Active Directory<br/>und Domain Controller<br/>erreichbar?"}
   JOIN["Hybrid-Join<br/>Gerät tritt der Domäne bei<br/>und kommt in Intune"]
   JFAIL["Join scheitert<br/>noch vor dem Rename"]
   ESP["Enrollment Status Page<br/>nur nötige Win32-Apps<br/>blockieren"]
@@ -128,7 +130,7 @@ flowchart LR
 
 ## Entscheidungen
 
-- Die Nummer entsteht außerhalb von Intune. Die Namensvorlage von Autopilot ersetzt kein Inventarschema.
+- Die Nummer entsteht außerhalb von Intune. Die Autopilot-Namensvorlage gilt für Entra Join. Im Hybrid-Join liefert das Domain-Join-Profil nur Präfix plus Zufallszeichen.
 - Belegt ist, was in der CSV, in Entra ID oder in Intune steht. Erst die Vereinigung aller drei verhindert doppelte Namen.
 - Bestehende Zeilen bleiben stehen. Ein Gerät, das schon einen Namen hat, behält ihn.
 - Ein Gerät mit gültigem Namen in Entra ID oder Intune übernimmt diesen Namen. Entra ID hat Vorrang, Intune kommt danach, und erst wenn beides fehlt, wird eine neue Nummer vergeben. Die Ausgabe nennt die Quelle.
@@ -144,8 +146,8 @@ flowchart LR
 Diese Punkte stammen aus dem ersten Rollout und stehen hier als Erfahrung. Sie sind im Lab als Verhalten oder als Hinweis abgebildet.
 
 - PowerShell 5.1 ohne das Graph-Modul lieferte 0 Geräte. Graph-Abfragen gehören unter die PowerShell-Version mit dem benötigten Modul. Fehlt die Anmeldung, darf das Skript nicht mit einer leeren Liste weitermachen. Im Lab stoppt `Get-DeviceInventory` dann mit einer Fehlermeldung.
-- Die Umbenennung scheiterte mit 1603, weil ein altes AD-Computerkonto mit einem BitLocker-Kindobjekt vorhanden war. Ein altes Konto mit abhängigen Objekten kann die Umbenennung blockieren. Das ist eine Eigenschaft der Umgebung und im Lab nicht nachgebaut.
-- Der Join scheiterte, wenn der Intune Connector fehlte. Der Hybrid-Join muss stehen, bevor die Rename-App läuft. Ohne funktionierenden Connector kommt es gar nicht bis zum Rename.
+- Die Umbenennung schlug mit Fehler 1603 fehl. Als Ursache gefunden wurde ein altes AD-Computerkonto mit einem BitLocker-Kindobjekt. Ein altes Konto mit abhängigen Objekten kann die Umbenennung blockieren. Das ist eine Eigenschaft der Umgebung und im Lab nicht nachgebaut.
+- Der Join scheiterte, wenn der Intune Connector für Active Directory fehlte. Der Hybrid-Join muss stehen, bevor die Rename-App läuft. Ohne funktionierenden Connector kommt es gar nicht bis zum Rename.
 - Bereinigung nur mit Dry-Run. Verwaiste Objekte werden mit engem Filter und Restore-Check angefasst, der Autopilot-Hash und das verknüpfte Entra-Gerät bleiben stehen. Der Plan dafür steht in Projekt 03.
 - Bei Hybrid sind zwei Entra-Geräteobjekte normal: die Vorbereitung durch Autopilot und später das synchronisierte Hybrid-Objekt.
 - Im ESP blockieren nur die nötigen Apps. Alles andere darf nachlaufen.
