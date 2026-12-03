@@ -24,7 +24,7 @@ Die Nummer habe ich außerhalb von Intune gelegt, weil das Hybrid-Profil keine e
 
 Den Abgleich ziehe ich über drei Quellen: die bestehende CSV, Entra ID und Intune. Den ersten Ansatz, die Liste einfach hochzuzählen, habe ich verworfen. In Entra ID lagen schon Nummern, die in der Liste fehlten. Ein neues Gerät hätte sonst einen Namen bekommen können, den ein anderes bereits trägt. Belegt ist deshalb die Vereinigung aller drei Quellen.
 
-Bestehende CSV-Zeilen bleiben stehen. Hat ein Gerät schon einen gültigen Namen in Entra ID oder Intune, übernimmt der Plan diesen Namen, Entra ID vor Intune. Erst wenn beides fehlt, gibt es die höchste belegte Nummer plus eins. Lücken fülle ich bewusst nicht. Eine freie Nummer kann zu einem Gerät gehören, das gerade außer Dienst ist. Zwei Geräte mit derselben Nummer sind ein Konflikt, dann wird nichts geschrieben.
+Bestehende CSV-Zeilen bleiben stehen. Hat ein Gerät noch keine Zeile in der CSV, übernimmt der Plan einen gültigen Namen aus Entra ID oder Intune. Entra ID hat dabei Vorrang vor Intune. Erst wenn beides fehlt, gibt es die höchste belegte Nummer plus eins. Lücken fülle ich bewusst nicht. Eine freie Nummer kann zu einem Gerät gehören, das gerade außer Dienst ist. Zwei Geräte mit derselben Nummer sind ein Konflikt, dann wird nichts geschrieben.
 
 Graph nutze ich nur lesend. Der Abgleich braucht Lesezugriff auf Autopilot-Identitäten, Entra-Geräte und Intune-Geräte. Das Anwenden des Plans auf die CSV und der Upload der App bleiben Handarbeit.
 
@@ -199,7 +199,7 @@ Bei Hybrid kann es vorübergehend zwei Entra-Geräteobjekte geben: das durch Aut
 
 ## Grenzen
 
-Graph wird nur lesend abgefragt. Das Modul schreibt nichts in den Tenant. Geräte ohne Domänenbeitritt, die nur in Entra ID stehen, sind im Schema nicht abgedeckt. Das Präfix PC- und alle Seriennummern in diesem Repository sind Platzhalter.
+Graph wird nur lesend abgefragt. Der veröffentlichte Code schreibt nichts in den Tenant. Geräte ohne Domänenbeitritt, die nur in Entra ID stehen, sind im Schema nicht abgedeckt. Das Präfix PC- und alle Seriennummern in diesem Repository sind Platzhalter.
 
 Windows PowerShell 5.1 ist in diesem Repository nicht getestet. Ein Lauf gegen einen echten Tenant, Intune oder Autopilot ist hier ebenfalls nicht getestet.
 

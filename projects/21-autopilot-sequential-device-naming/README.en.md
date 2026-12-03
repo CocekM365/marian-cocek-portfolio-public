@@ -24,7 +24,7 @@ I placed the number outside of Intune, because the hybrid profile cannot issue a
 
 Reconciliation uses three sources: the existing CSV, Entra ID and Intune. I discarded the first approach of simply counting up the list. Entra ID already held numbers that were missing from the list. A new device could otherwise have received a name that another device already carries. A number is therefore in use when it appears in the union of all three sources.
 
-Existing CSV rows stay. If a device already has a valid name in Entra ID or Intune, the plan adopts that name, Entra ID before Intune. Only when both are missing does it assign the highest number in use plus one. I deliberately do not fill gaps. A free number may belong to a device that is just out of service. Two devices with the same number are a conflict, and then nothing is written.
+Existing CSV rows stay. If a device does not yet have a row in the CSV, the plan adopts a valid name from Entra ID or Intune. Entra ID takes precedence over Intune. Only when both are missing does it assign the highest number in use plus one. I deliberately do not fill gaps. A free number may belong to a device that is just out of service. Two devices with the same number are a conflict, and then nothing is written.
 
 Graph is used read-only. The reconciliation only needs read access to Autopilot identities, Entra devices and Intune devices. Applying the plan to the CSV and uploading the app stay manual.
 
@@ -199,7 +199,7 @@ With hybrid join, there can temporarily be two Entra device objects: the object 
 
 ## Limits
 
-Graph is queried read-only. The module writes nothing to the tenant. Devices without a domain join, that exist only in Entra ID, are not covered by the scheme. The prefix PC- and all serial numbers in this repository are placeholders.
+Graph is queried read-only. The published code writes nothing to the tenant. Devices without a domain join, that exist only in Entra ID, are not covered by the scheme. The prefix PC- and all serial numbers in this repository are placeholders.
 
 Windows PowerShell 5.1 is not tested in this repository. A run against a real tenant, Intune or Autopilot is also not tested here.
 
