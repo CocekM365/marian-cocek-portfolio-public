@@ -178,7 +178,7 @@ I observed these points in production use.
 
 PowerShell 5.1 without the Graph module returned 0 devices. Graph queries must run under the PowerShell version that can load the required module. Without a sign-in the script must not carry on with an empty list. In the published code, `Get-DeviceInventory` then stops with an error message.
 
-The rename failed with error 1603. An existing AD computer account with dependent objects blocked the rename. That depends on the environment and is not reproduced in the test data.
+The rename failed with error 1603 because an existing AD computer account with dependent objects was in the way. That depends on the environment and is not reproduced in the test data.
 
 Hybrid join requires an available Intune Connector for Active Directory. The hybrid join has to be in place before the rename app runs.
 
