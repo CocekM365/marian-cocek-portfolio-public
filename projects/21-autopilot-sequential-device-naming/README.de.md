@@ -30,7 +30,7 @@ Graph nutze ich nur lesend. Der Abgleich braucht Lesezugriff auf Autopilot-Ident
 
 Ohne `-Apply` entsteht nur ein Plan. Mit `-Apply` wird nur angehängt, die alte Datei wird vorher gesichert. Eine leere Geräteliste oder eine fehlende Graph-Antwort bricht den Lauf ab. Eine leere Antwort darf nicht als "nichts zu tun" gelten.
 
-In der Vorabbereitstellung (White Glove) wird der Domänenbeitritt mit dem Zufallsnamen aus dem Domain-Join-Profil abgeschlossen. Danach benennt eine Win32-App das Gerät um und startet es neu. Den Namen tippt niemand mehr ein. Bereinigt wird erst nach Prüfung des Dry-Runs. Der Plan dafür steht in Projekt 03.
+Laut Microsoft-Dokumentation braucht die Vorabbereitstellung im Hybrid-Join keine Verbindung zum Domänencontroller. Der Domänenbeitritt soll erst im Benutzerablauf passieren. Das steht im [Technician Flow zur Hybrid-Vorabbereitstellung](https://learn.microsoft.com/en-us/autopilot/tutorial/pre-provisioning/hybrid-azure-ad-join-technician-flow). Im Betrieb sieht das anders aus: Ist der DC in der Technikerphase erreichbar, wird der Domänenbeitritt bereits dort mit dem Zufallsnamen aus dem Domain-Join-Profil abgeschlossen. Genau darauf baut die Umbenennung auf. Eine Win32-App benennt das Gerät um und startet es neu. Den Namen tippt niemand mehr ein. Bereinigt wird erst nach Prüfung des Dry-Runs. Der Plan dafür steht in Projekt 03.
 
 Die CSV ist UTF-8 mit BOM, damit Windows PowerShell 5.1 sie richtig liest. Der Quelltext bleibt reines ASCII. Seriennummern mit Sonderzeichen lehne ich ab, damit eine Seriennummer die CSV-Struktur nicht verändern kann.
 

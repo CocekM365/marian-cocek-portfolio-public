@@ -30,7 +30,7 @@ Graph is used read-only. The reconciliation only needs read access to Autopilot 
 
 Without `-Apply` the result is only a plan. With `-Apply` rows are only appended, and the old file is backed up first. An empty device list or a missing Graph answer stops the run. An empty answer must not be treated as "nothing to do".
 
-During pre-provisioning (White Glove), the domain join is completed with the random name from the Domain Join profile. A Win32 app then renames the device and restarts it. Nobody types the name in by hand. Cleanup is performed only after the dry run has been reviewed. The plan for that is in project 03.
+According to the Microsoft documentation, hybrid-join pre-provisioning does not need connectivity to a domain controller. The domain join is supposed to happen only in the user flow. That is stated in the [technician flow for hybrid pre-provisioning](https://learn.microsoft.com/en-us/autopilot/tutorial/pre-provisioning/hybrid-azure-ad-join-technician-flow). In operation it looks different: if the domain controller is reachable during the technician phase, the domain join is already completed there with the random name from the Domain Join profile. The rename builds on exactly that. A Win32 app then renames the device and restarts it. Nobody types the name in by hand. Cleanup is performed only after the dry run has been reviewed. The plan for that is in project 03.
 
 The CSV is UTF-8 with BOM so Windows PowerShell 5.1 reads it correctly. The source text stays plain ASCII. I reject serial numbers with special characters, so a serial number cannot change the CSV structure.
 
