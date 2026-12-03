@@ -1,0 +1,22 @@
+# Betriebssystem und Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Testausgaben
+TestResults/
+testResults.xml
+coverage.xml
+*.trx
+
+# Lokale Dateien, die nie ins Repository gehören
+*.pfx
+*.pem
+*.key
+*.env
+.env*
+*.log
+*.tmp
+deny*.txt
+out/

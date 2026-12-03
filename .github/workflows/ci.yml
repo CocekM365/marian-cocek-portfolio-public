@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Pester, PSScriptAnalyzer, Hygiene-Scan und Gate-Beispiele
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Module installieren
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -MinimumVersion 5.5 -Scope CurrentUser -Force
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $PSVersionTable.PSVersion.ToString()
+          (Get-Module Pester -ListAvailable | Select-Object -First 1).Version.ToString()
+
+      - name: Pester und PSScriptAnalyzer
+        shell: pwsh
+        run: ./tools/Invoke-PortfolioTests.ps1 -ResultPath out/testresults.xml
+
+      - name: Hygiene-Scan
+        shell: pwsh
+        run: ./tools/Test-PortfolioHygiene.ps1
+
+      - name: Gate-Beispiel gruen
+        shell: pwsh
+        run: |
+          ./projects/02-powershell-modules-devsecops-ci/code/Invoke-CiGate.ps1 `
+            -SourcePath ./projects/02-powershell-modules-devsecops-ci/code/examples/scripts-green `
+            -OutputPath ./out/gate-green
+
+      - name: Gate-Beispiel rot, der Lauf muss rot enden
+        shell: pwsh
+        run: |
+          ./projects/02-powershell-modules-devsecops-ci/code/Invoke-CiGate.ps1 `
+            -SourcePath ./projects/02-powershell-modules-devsecops-ci/code/examples/scripts-red `
+            -OutputPath ./out/gate-red
+          if ($LASTEXITCODE -eq 0) { throw 'Das rote Beispiel wurde freigegeben.' }
+          if (Test-Path ./out/gate-red/CI-Approved) { throw 'CI-Approved existiert nach einem roten Lauf.' }
+          exit 0
+
+      - name: Ergebnisse als Artefakt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-nachweis
+          path: |
+            out/testresults.xml
+            out/gate-green/CI-Diagnostics
+            out/gate-green/CI-Approved
+            out/gate-red/CI-Diagnostics
+          if-no-files-found: warn

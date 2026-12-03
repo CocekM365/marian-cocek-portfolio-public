@@ -1,0 +1,39 @@
+# Lab example, CI only, no deployment stage.
+# Pool, paths and module versions are placeholders and must be re-checked in a real repository.
+trigger: none   # start manually until CI is stable
+pr: none
+
+pool:
+  name: LAB-SELFHOSTED-POOL
+
+variables:
+  sourcePath: '$(Build.SourcesDirectory)/scripts'
+  outputPath: '$(Build.ArtifactStagingDirectory)'
+
+steps:
+  - checkout: self
+    clean: true
+
+  - pwsh: |
+      Install-Module Pester -MinimumVersion 5.5 -Scope CurrentUser -Force
+      Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+    displayName: 'Install test tools (pinned in the real pipeline)'
+
+  - pwsh: |
+      ./ci/Invoke-CiGate.ps1 -SourcePath '$(sourcePath)' -OutputPath '$(outputPath)' `
+        -AllowlistPath ./ci/GraphWriteAllowlist.json -BlocklistPath ./ci/SyntaxBlocklist.txt
+    displayName: 'Quality and release gate'
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish CI-Diagnostics (always)'
+    condition: always()
+    inputs:
+      targetPath: '$(outputPath)/CI-Diagnostics'
+      artifact: 'CI-Diagnostics'
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish CI-Approved (only when the gate is green)'
+    condition: succeeded()
+    inputs:
+      targetPath: '$(outputPath)/CI-Approved'
+      artifact: 'CI-Approved'

@@ -1,0 +1,34 @@
+{
+  "note": "Fictitious example roadmap. Stages describe a plan, not a deployed configuration.",
+  "measures": [
+    {
+      "id": "ID-01", "priority": 1, "area": "Identity", "measure": "Block legacy authentication via Conditional Access",
+      "license": "E3", "stage": "Audit", "current": "Not enforced", "target": "Blocked for all users",
+      "pilotGroup": "Pilot-IT", "checkpoint": "Sign-in logs: legacy auth share = 0", "auditCompleted": false,
+      "source": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication"
+    },
+    {
+      "id": "ID-02", "priority": 1, "area": "Identity", "measure": "Phishing-resistant MFA for admins (authentication strength)",
+      "license": "E3", "stage": "Planned", "current": "MFA with app notification", "target": "Passkey / FIDO2 for all admin roles",
+      "checkpoint": "Authentication methods activity report",
+      "source": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths"
+    },
+    {
+      "id": "DEV-01", "priority": 2, "area": "Devices", "measure": "Attack surface reduction rules Audit -> Block",
+      "license": "E3", "stage": "Pilot", "current": "Not configured", "target": "Block for standard rules",
+      "pilotGroup": "Pilot-Devices", "checkpoint": "ASR report: audit hits reviewed",
+      "source": "https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-deployment"
+    },
+    {
+      "id": "MAIL-01", "priority": 3, "area": "Mail", "measure": "DMARC p=none -> quarantine -> reject",
+      "license": "E3", "stage": "Planned", "current": "p=none with reports", "target": "p=reject after sender inventory",
+      "checkpoint": "DMARC aggregate reports: all legitimate senders pass",
+      "source": "https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure"
+    },
+    {
+      "id": "ID-09", "priority": 8, "area": "Identity", "measure": "Risk-based Conditional Access and PIM",
+      "license": "E5", "stage": "Idea", "current": "Not licensed", "target": "Evaluate after E3 baseline is complete",
+      "source": "https://learn.microsoft.com/en-us/entra/fundamentals/licensing"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  { "SerialNumber": "LAB-SN-0003", "GroupTag": "Standard" },
+  { "SerialNumber": "LAB-SN-0001", "GroupTag": "Standard" },
+  { "SerialNumber": "LAB-SN-0002", "GroupTag": "LabTest" },
+  { "SerialNumber": "LAB-SN-0004", "GroupTag": "Standard" }
+]

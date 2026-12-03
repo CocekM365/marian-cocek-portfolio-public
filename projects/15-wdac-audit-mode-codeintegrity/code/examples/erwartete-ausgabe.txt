@@ -1,0 +1,24 @@
+1. Software list from audit events
+
+Software                    Events Devices Files UserWriteable
+--------                    ------ ------- ----- -------------
+Contoso Software|Lab Viewer      2       2     2             0
+Fabrikam Tools|Lab Helper        1       1     1             1
+Unknown                          1       1     1             0
+
+2. Rule suggestions
+
+Software                    Rule
+--------                    ----
+Contoso Software|Lab Viewer PublisherRule
+Fabrikam Tools|Lab Helper   ManualReview
+Unknown                     ManualReview
+
+3. Coverage, three devices expected
+
+Device       Status
+------       ------
+PC-EXAMPLE01 Reported
+PC-EXAMPLE02 Reported
+PC-EXAMPLE03 NoData
+

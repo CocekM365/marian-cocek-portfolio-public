@@ -1,0 +1,21 @@
+1. Mapping, device with group tag LabTest is left out
+
+SerialNumber ComputerName
+------------ ------------
+LAB-SN-0001  NB0001
+LAB-SN-0003  NB0002
+LAB-SN-0004  NB0003
+
+2. Rename for serial LAB-SN-0004, rename action is a stand-in
+Status SUCCESS, DESKTOP-LAB01 to NB0003, marker present: True
+
+3. Rename for serial LAB-SN-0002 (excluded device)
+Status FAILURE, marker present: False, message: Serial number not in mapping: LAB-SN-0002
+
+4. Cleanup plan (dry run)
+
+DisplayName Action           Reason
+----------- ------           ------
+NB0001      Keep             Recently active
+OLD-NB-07   Remove (dry run) No sign-in for 90 days or more
+NB0009      Keep             Linked to Autopilot identity
