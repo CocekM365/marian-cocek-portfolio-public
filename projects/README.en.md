@@ -22,6 +22,7 @@ Lab projects with synthetic data from endpoint management, Microsoft 365, securi
 | 16 | [Windows Hello for Business with cloud Kerberos trust](16-whfb-cloud-kerberos-trust/README.en.md) | readiness check for devices and tenant |
 | 17 | [Application inventory and update detection](17-app-inventory-update-detection/README.en.md) | normalising, minimum versions, read-only batch requests |
 | 19 | [Study paper: script share to Git](19-thesis-script-share-to-git-devops/README.en.md) | method description, script inventory |
+| 21 | [Windows Autopilot: sequential device names](21-autopilot-sequential-device-naming/README.en.md) | reconciling CSV, Entra ID and Intune through Graph, next free number without filling gaps, plan before apply |
 
 The numbers follow the original project list. Gaps in the numbering are intentional.
 

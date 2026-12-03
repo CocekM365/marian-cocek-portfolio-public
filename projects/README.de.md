@@ -22,6 +22,7 @@ Lab-Projekte mit synthetischen Daten aus den Bereichen Endpoint Management, Micr
 | 16 | [Windows Hello for Business mit Cloud Kerberos Trust](16-whfb-cloud-kerberos-trust/README.de.md) | Bereitschaftsprüfung für Geräte und Mandant |
 | 17 | [Anwendungsinventar und Update-Erkennung](17-app-inventory-update-detection/README.de.md) | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
 | 19 | [Studienarbeit: Skriptablage nach Git](19-thesis-script-share-to-git-devops/README.de.md) | Methodenbeschreibung, Skriptinventar |
+| 21 | [Windows Autopilot: fortlaufende Gerätenamen](21-autopilot-sequential-device-naming/README.de.md) | Abgleich CSV, Entra ID und Intune per Graph, nächste freie Nummer ohne Lücken zu füllen, Plan vor Anwendung |
 
 Die Nummern folgen der ursprünglichen Projektliste. Lücken in der Nummerierung sind gewollt.
 
