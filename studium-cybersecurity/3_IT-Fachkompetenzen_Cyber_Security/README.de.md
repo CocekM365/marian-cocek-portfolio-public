@@ -10,7 +10,7 @@ Dieser Bereich dokumentiert meinen Lernweg durch spezialisierte Cybersecurity-Th
 - [Kryptographie](Kryptographie/README.de.md)
 - [Netzwerke und verteilte Systeme](Netzwerke_und_verteilte_Informationsverarbeitung/README.de.md)
 - [Projektwerkstatt Cybersecurity](Projektwerkstatt_Cyber_Security/README.de.md)
-- [Sicherheit von Daten und Anwendungen](Sicherheit_von_Daten_und_Anwendungen/README.md)
+- [Sicherheit von Daten und Anwendungen](Sicherheit_von_Daten_und_Anwendungen/README.de.md)
 - [Web Security und Penetrationstests](Web_Security_und_Penetration_Testing/README.de.md)
 
 ## Lernnotizen

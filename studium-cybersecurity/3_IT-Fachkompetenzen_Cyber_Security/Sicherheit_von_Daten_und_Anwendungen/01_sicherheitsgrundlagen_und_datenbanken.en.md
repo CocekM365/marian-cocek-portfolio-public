@@ -1,66 +1,147 @@
-# Security Fundamentals and Database Security
+# Security fundamentals and database security
 
-## 1. Information security objectives
+## 1. Protection goals of information security
 
-The three classic security objectives are often called the CIA triad:
+The three classic protection goals are often called the CIA triad.
 
-- Confidentiality: Only authorized people or systems may read information.
-- Integrity: Data and systems must not be changed without authorization or without detection.
-- Availability: Authorized users can access data and services when needed.
+- Confidentiality: Only authorised people or systems may read the information.
+- Integrity: Data and systems must not be changed unnoticed or without authorisation.
+- Availability: Authorised users can use data and services when they need them.
 
-Business example: A personnel file must be protected from unauthorized reading (confidentiality), must not be changed unnoticed (integrity), and must be available to the authorized HR team (availability).
+Further goals are often just as important in practice.
 
-Other important terms:
+- Authentication: Proof of who a user or system is.
+- Authorisation: A decision on which actions that identity may perform.
+- Non-repudiation: An action can later be tied to the person who performed it.
+- Accountability: Security-relevant actions are logged in an appropriate way.
+- Data protection: Protection of personal data and compliance with applicable legal rules.
 
-- Authentication: Proving the identity of a user or system.
-- Authorization: Defining which actions that identity is allowed to perform.
-- Accountability: Security-relevant actions are logged appropriately.
-- Data protection: Protecting personal data and complying with applicable legal requirements.
+Example: A personnel file must be protected from unauthorised reading (confidentiality), must not be changed unnoticed (integrity) and must be available to the responsible team (availability). Anyone who opens it must be signed in and entitled to do so.
+
+```mermaid
+flowchart TB
+  P["Information security"]
+  C["Confidentiality"]
+  I["Integrity"]
+  A["Availability"]
+  AU["Authentication"]
+  AZ["Authorisation"]
+  N["Non-repudiation"]
+  L["Accountability"]
+  P --> C
+  P --> I
+  P --> A
+  P --> AU
+  P --> AZ
+  P --> N
+  P --> L
+
+  classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
+  classDef green fill:#e6f4ea,stroke:#188038,color:#174b2b,stroke-width:2px;
+  classDef amber fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px;
+  classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
+  class P gray;
+  class C blue;
+  class I green;
+  class A amber;
+  class AU violet;
+  class AZ violet;
+  class N green;
+  class L amber;
+  linkStyle default stroke:#64748b,stroke-width:1.5px;
+```
 
 ## 2. Understanding risk
 
-Risk arises when a threat can exploit a vulnerability and cause harm. In practice, likelihood and impact are among the factors assessed.
+A risk arises when a threat can exploit a weakness and cause harm. In practice one assesses likelihood and impact, among other factors.
 
 Examples:
-- A shared administrator account makes it harder to attribute changes to a specific person.
-- Missing updates can leave known vulnerabilities unaddressed.
+
+- A shared administrator account makes it hard to attribute changes.
+- Missing updates can leave known weaknesses open.
 - An unprotected backup can expose sensitive data.
 
-Risk treatment can include avoiding, reducing, transferring, or consciously accepting a risk. The decision should be documented and reviewed regularly.
+Risk treatment can avoid, reduce, transfer or consciously accept a risk. The decision should be recorded and reviewed regularly. Common frameworks include ISO/IEC 27001 and the NIST Cybersecurity Framework. The concrete steps of a risk assessment are in the [note on threat modelling](07_bedrohungsmodellierung.en.md).
 
-## 3. Securing databases
+## 3. Access control
 
-Important controls include:
+Access control combines authentication and authorisation. The identity is checked first, then a rule decides whether the requested access is allowed.
 
-1. Least privilege: Accounts receive only the permissions required for their tasks.
-2. Role-based access control: Manage permissions through roles where possible, rather than assigning them individually and without oversight.
-3. Separation of duties: Application, administration, and audit accounts should not be combined unnecessarily.
-4. Data minimization: Store only necessary personal data and retain it only as long as required.
-5. Backups and restore tests: Check backups regularly. A backup is dependable only when restoration has been tested.
-6. Logging and monitoring: Make access and privileged changes appropriately traceable.
-7. Patch and vulnerability management: Keep database software, operating systems, and dependencies up to date.
+```mermaid
+flowchart LR
+  U["User or service"]
+  N1["Authentication"]
+  Z["Authorisation"]
+  R["Resource"]
+  P["Logging"]
+  U --> N1
+  N1 --> Z
+  Z --> R
+  Z --> P
+
+  classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
+  classDef green fill:#e6f4ea,stroke:#188038,color:#174b2b,stroke-width:2px;
+  classDef amber fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px;
+  classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
+  class U gray;
+  class N1 blue;
+  class Z violet;
+  class R green;
+  class P amber;
+  linkStyle default stroke:#64748b,stroke-width:1.5px;
+```
+
+Common models:
+
+- Discretionary Access Control (DAC): Someone who holds rights to an object can often grant them to others. This is flexible, but can become hard to oversee.
+- Mandatory Access Control (MAC): A fixed policy controls access. Users usually cannot change it themselves. The model is common in tightly regulated environments.
+- Role-Based Access Control (RBAC): Rights are bundled into roles and assigned according to a person's task. This is easier to manage when roles match the real need.
+- Attribute-Based Access Control (ABAC): The decision uses attributes of the person, the object and the context, for example department, data class or time of day.
+
+Relational databases often add views. A view shows only the columns and rows that a role is supposed to see. This does not replace the grant of rights, but it limits the visible data.
 
 ### GRANT and REVOKE
 
-Depending on the database system, SQL permissions can be granted with `GRANT` and removed with `REVOKE`.
+SQL rights can, depending on the database system, be granted with `GRANT` and withdrawn with `REVOKE`.
 
 ```sql
--- Schematic example; adapt it to the database system before use.
-GRANT SELECT ON customers TO reporting_user;
-REVOKE SELECT ON customers FROM reporting_user;
+-- Schematic example. Adapt the syntax to the database system before use.
+GRANT SELECT ON customers TO reporting_user
+REVOKE SELECT ON customers FROM reporting_user
 ```
 
-This example illustrates the concept only. Exact syntax and permission inheritance depend on the database system. Production permission changes must be reviewed and controlled.
+The example only shows the idea. Exact syntax and inheritance of rights depend on the database system. Changes to production rights must be reviewed and carried out in a controlled way.
 
-## 4. Anonymization and pseudonymization
+## 4. Securing databases
 
-- Anonymization: The link to a person can no longer be re-established using the means reasonably available.
-- Pseudonymization: Direct identifiers are replaced with substitute values. Re-identification may still be possible using additional information.
+Important measures:
 
-Pseudonymized data is therefore not automatically anonymous. Access controls, separate storage of mapping information, and a clear purpose remain important.
+1. Least privilege: Accounts receive only the rights they need for their task.
+2. Role-based grants: Permissions are managed through roles where possible, not in an uncontrolled way per person.
+3. Separation of duties: Application, administration and audit accounts should not be combined without need.
+4. Data minimisation: Store only the personal data that is necessary, and only for as long as required.
+5. Backups and restore tests: A backup is only reliable once a restore has been tested. Details are in the [note on backup and recovery](08_datensicherung_und_recovery.en.md).
+6. Logging and auditing: Make access and privileged changes traceable. Evaluation needs clear ownership, otherwise logs stay unused.
+7. Baseline hardening: Turn off unused services and default accounts, choose a secure starting configuration and keep the attack surface small.
+8. Patch and vulnerability management: Keep database software, operating systems and dependencies up to date.
 
-## Key takeaways
+## 5. Data protection and legal requirements
 
-- Security is more than encryption: permissions, updates, logs, and recovery are also essential.
-- An account should not have more permissions than its task requires.
-- Creating a backup and successfully restoring from it are two different things.
+The General Data Protection Regulation (GDPR) requires, among other things, lawfulness, purpose limitation, data minimisation, accuracy, storage limitation, as well as integrity and confidentiality. For databases this means storing only necessary personal data, limiting access, documenting safeguards and honouring erasure or retention duties.
+
+Database security and data protection work together. Technical controls are not enough if the purpose of the processing is unclear. Organisational rules are not enough if accounts are over-privileged or backups are left unprotected.
+
+## 6. Anonymisation and pseudonymisation
+
+- Anonymisation: A link to a person can no longer be established with the means available.
+- Pseudonymisation: Direct identifiers are replaced by substitute values. A link may still be possible with additional information.
+
+Pseudonymised data is therefore not automatically anonymous. Access rights, separate storage of the mapping data and a clear purpose remain important.
+
+## Key points
+
+- Rights, updates, logs and recovery belong to security just as encryption does.
+- An account should not be allowed to do more than its task requires.
+- Creating a backup and restoring successfully are two different things.

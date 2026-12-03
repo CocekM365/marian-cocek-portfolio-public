@@ -1,47 +1,71 @@
-# Sicherheit von Daten und Anwendungen
+# Security of Data and Applications
 
-> Sprache: Deutsch · [English version](README.en.md)
+> Language: English · [Deutsche Fassung](README.de.md)
 
-Dieses Verzeichnis dokumentiert meine eigenen Lernnotizen, Zusammenfassungen und selbst formulierten Beispiele zum Studienmodul Sicherheit von Daten und Anwendungen. Die Inhalte sind in eigenen Worten erstellt und keine Kopien der offiziellen Studienunterlagen.
+This folder holds my own study notes for the module on the security of data and applications. The texts are written in my own words. Course scripts, assignment texts, sample answers and personal data do not belong here.
 
-## Lernnotizen
+## Learning path
 
-1. [Sicherheitsgrundlagen und Datenbanksicherheit](01_sicherheitsgrundlagen_und_datenbanken.md)
-2. [Verschlüsselung, Hashing und Schlüsselverwaltung](02_verschluesselung_hashing_und_schluessel.md)
-3. [Angriffe auf Anwendungen und sichere Entwicklung](03_angriffe_webanwendungen_und_schutz.md)
-4. [Sichere E-Mail- und Netzwerkkommunikation](04_sichere_email_und_kommunikation.md)
-5. [DevSecOps, Shift Left und CI/CD](05_devsecops_shift_left_und_cicd.md)
-6. [Eigene Übungsaufgaben und Prüfungscheck](06_uebungen_und_pruefungscheck.md)
+1. [Security fundamentals and database security](01_sicherheitsgrundlagen_und_datenbanken.en.md)
+2. [Encryption, hashing and key management](02_verschluesselung_hashing_und_schluessel.en.md)
+3. [Application attacks and protection](03_angriffe_webanwendungen_und_schutz.en.md)
+4. [Secure email and network communication](04_sichere_email_und_kommunikation.en.md)
+5. [DevSecOps, shift left and CI/CD](05_devsecops_shift_left_und_cicd.en.md)
+6. [Original exercises and self-check](06_uebungen_und_pruefungscheck.en.md)
+7. [Threat modelling and risk analysis](07_bedrohungsmodellierung.en.md)
+8. [Backup and recovery](08_datensicherung_und_recovery.en.md)
+9. [Secure design and testing](09_sicheres_design_und_testen.en.md)
+10. [Standard software and the EU AI Act](10_standardsoftware_und_ki_verordnung.en.md)
 
-## Lernziele
+## What the module covers
 
-- Schutzziele, Risiken und Zugriffskontrollen erklären.
-- Sicherheitsmaßnahmen für Datenbanken und personenbezogene Daten begründen.
-- Verschlüsselung, Hashing und digitale Signaturen unterscheiden.
-- SQL-Injection erkennen und sichere Abfragemuster erläutern.
-- SPF, DKIM und DMARC fachlich korrekt voneinander abgrenzen.
-- WAF, IDS, IPS und STRIDE einordnen.
-- DevSecOps, Shift Left und sicherheitsorientierte CI/CD-Prüfungen auf ein Praxisbeispiel übertragen.
-- ACID-Eigenschaften korrekt erklären und voneinander abgrenzen.
-- Anonymisierung und Pseudonymisierung unterscheiden.
-- CLASP und OWASP SAMM einordnen und voneinander unterscheiden.
+The module has two parts. The first part covers protection goals, database security, typical attacks, backup and recovery, encryption, auditing and secure email. The second part covers threat models, security in the development process, secure design, test automation, standard software and requirements of the EU AI Act.
 
-## Fortschritt
+The diagram shows how I organise the topics. Protection goals come first, then technical and organisational controls, then development, testing and regulation.
 
-- [x] Eigene Lernnotizen und Beispiele erstellt
-- [x] Lernstand und Übungen aus den Lerngesprächen ergänzt
-- [ ] Alle Beispiele und Aussagen anhand geeigneter Quellen prüfen
-- [ ] Übungsaufgaben ohne Musterhilfe beantworten
-- [ ] Lernstand nach der Modulprüfung reflektieren
+```mermaid
+flowchart TD
+  A["Protection goals and risk"]
+  B["Access, databases and data protection"]
+  C["Cryptography and keys"]
+  D["Application protection and email"]
+  E["Threat modelling"]
+  F["Backup and recovery"]
+  G["Secure development and testing"]
+  H["Standard software and AI rules"]
+  A --> B
+  B --> C
+  C --> D
+  A --> E
+  B --> F
+  D --> G
+  E --> G
+  G --> H
 
-## Lernmethode
+  classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
+  classDef green fill:#e6f4ea,stroke:#188038,color:#174b2b,stroke-width:2px;
+  classDef amber fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px;
+  classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
+  class A gray;
+  class B blue;
+  class C violet;
+  class D amber;
+  class E amber;
+  class F blue;
+  class G green;
+  class H green;
+  linkStyle default stroke:#64748b,stroke-width:1.5px;
+```
 
-Begriff verstehen, Risiko an einem Beispiel erkennen, Schutzmaßnahme begründen, Wirksamkeit prüfen, eigenes Szenario lösen.
+## Progress
 
-## Praxisbezug
+- [x] Study notes on fundamentals, cryptography, application protection, email and DevSecOps written
+- [x] Study notes on threat models, backup, secure design and the EU AI Act added
+- [x] Original exercises for self-check written
+- [ ] Recheck statements against publicly available technical sources where needed
+- [ ] Course scripts, exam questions and sample answers remain unpublished
 
-Die Themen lassen sich unter anderem auf sichere Datenhaltung, Rollen- und Rechteverwaltung, E-Mail-Schutz, sichere PowerShell-Entwicklung und automatisierte Prüfungen in einer CI-Pipeline übertragen. Praxisübungen erfolgen ausschließlich in autorisierten Lernumgebungen.
+## Content policy
 
-## Quellen und Vertraulichkeit
-
-Das Repository enthält selbst formulierte Lernnotizen und Beispiele mit fiktiven Daten. Es enthält keine Kopien des Studienskripts, keine unveränderten Originalaufgaben oder Musterlösungen, keine Zugangsdaten und keine vertraulichen Informationen des Unternehmens.
+All explanations are written in my own words. I do not upload university materials, assignment texts, sample answers or personal data. Unpublished exam content and confidential information will not be published. Practical exercises belong only in authorised learning environments.

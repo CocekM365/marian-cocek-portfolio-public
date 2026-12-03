@@ -1,57 +1,137 @@
-# Encryption, Hashing, and Key Management
+# Encryption, hashing and key management
 
 ## 1. Data at rest and data in transit
 
-- Data at rest: Data stored on a drive, in a database, or in a backup.
-- Data in transit: Data being transferred over a network.
+- Data at rest: Data sits on a disk, in a database or in a backup, for example.
+- Data in transit: Data is sent across a network.
 
-The control must match the scenario. Database or disk encryption does not automatically protect a connection during transmission. Conversely, TLS does not replace encryption for stored backups.
+The control has to match the scenario. Encrypting database files does not automatically protect the connection during transfer. Likewise, TLS does not replace encryption of stored backups.
 
-TDE (Transparent Data Encryption) is an example of encrypting database files on storage media. It does not by itself protect against every access by authorized database accounts and is not a substitute for access control.
+Transparent Data Encryption (TDE) typically encrypts database files on the storage medium. The protection matters most when files or disks are lost. It does not replace access control in the database, because authorised accounts can still read the data after the system has decrypted it.
 
-## 2. Symmetric and asymmetric encryption
+## 2. Symmetric and asymmetric methods
 
-| Method | Core idea | Typical use | Considerations |
+| Method | Basic idea | Typical use | Watch-outs |
 |---|---|---|---|
-| Symmetric | The same secret key encrypts and decrypts | Efficient encryption of large amounts of data | Exchange and store the key securely |
-| Asymmetric | A key pair consists of a public and private key | Key exchange, digital signatures | Protect the private key, verify the identity associated with the public key |
-| Hybrid | Asymmetric methods typically protect a session key, symmetric methods protect the data | Many secure communication protocols | Both parts must be implemented correctly |
+| Symmetric | The same secret key encrypts and decrypts | Efficient encryption of large amounts of data, for example with AES | Exchange and store the key safely |
+| Asymmetric | A key pair of public and private key, for example RSA | Key exchange, digital signatures | Protect the private key and check the identity of the public key |
+| Hybrid | An asymmetric method typically protects a session key, a symmetric method protects the payload | Many secure communication protocols | Both parts must be implemented correctly |
 
-TLS protects network connections and can provide confidentiality, integrity, and server authenticity when configured and validated correctly. SSL is obsolete and should not be used as a current security protocol.
+A public key infrastructure (PKI) binds public keys to identities through certificates. Without that check, a forged public key can pretend to be a safe connection.
 
-## 3. Hashing and encryption compared
+TLS protects network connections and can provide confidentiality, integrity and server authenticity when it is configured and validated correctly. SSL is outdated and should not be used as a current protocol.
 
-A cryptographic hash maps input data to a hash value. It is not designed to restore the original content using a key.
+```mermaid
+flowchart TD
+  K["Plaintext"]
+  S["Symmetric: one secret key"]
+  A["Asymmetric: public key encrypts"]
+  C1["Ciphertext"]
+  C2["Ciphertext"]
+  S2["Symmetric: same key decrypts"]
+  A2["Asymmetric: private key decrypts"]
+  P1["Plaintext"]
+  P2["Plaintext"]
+  K --> S --> C1 --> S2 --> P1
+  K --> A --> C2 --> A2 --> P2
 
-- Hashing: for example, integrity checks.
-- Encryption: protects confidentiality and can be reversed with the correct key.
-- Digital signature: can make the integrity and origin of a message verifiable.
+  classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
+  classDef green fill:#e6f4ea,stroke:#188038,color:#174b2b,stroke-width:2px;
+  classDef amber fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px;
+  classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
+  class K gray;
+  class S blue;
+  class A violet;
+  class C1 amber;
+  class C2 amber;
+  class S2 blue;
+  class A2 violet;
+  class P1 green;
+  class P2 green;
+  linkStyle default stroke:#64748b,stroke-width:1.5px;
+```
 
-A hash value alone does not prove who created the data. Additional trust mechanisms, such as a digital signature, are needed for that.
+## 3. Hashing, encryption and digital signatures
 
-## 4. Storing passwords securely
+A cryptographic hash maps input data to a check value. The method is not meant to restore the original content with a key.
 
-Passwords should not be stored in plain text or with fast general-purpose hash algorithms such as MD5. Suitable password-hashing algorithms include Argon2id, bcrypt, and PBKDF2, with appropriate parameters.
+- Hashing: for example integrity checks of files.
+- Encryption: protects confidentiality and can be reversed with the matching key.
+- Digital signature: makes integrity and origin of a message verifiable.
 
-- Salt: A unique, non-secret value for each password record. It makes precomputed mass attacks harder and ensures that identical passwords do not produce the same stored hash.
-- Cost parameters: Increase the effort required to try password candidates.
-- Pepper: An additional secret value that must be protected separately from the password database. It does not replace a salt or a suitable hashing algorithm.
+A typical signature flow: A hash of the message is created. The hash is signed with the sender's private key. The receiving side checks the signature with the public key and compares the hash. A hash value alone does not show who created the data.
 
-Password hashing is intentionally more expensive than an ordinary file hash. Parameters must fit the application and current security requirements.
+```mermaid
+flowchart TD
+  M["Message"]
+  H["Create hash"]
+  SIG["Sign with private key"]
+  SEND["Send message and signature"]
+  V["Receiver checks with public key"]
+  OK["Integrity and origin confirmed"]
+  M --> H --> SIG --> SEND --> V --> OK
+
+  classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
+  classDef green fill:#e6f4ea,stroke:#188038,color:#174b2b,stroke-width:2px;
+  classDef amber fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px;
+  classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
+  class M gray;
+  class H blue;
+  class SIG violet;
+  class SEND amber;
+  class V blue;
+  class OK green;
+  linkStyle default stroke:#64748b,stroke-width:1.5px;
+```
+
+## 4. Storing passwords safely
+
+Passwords should not be stored in plaintext and not with fast general-purpose hash functions such as MD5. Suitable methods include Argon2id, bcrypt or PBKDF2, correctly parameterised and with an individual salt.
+
+- Salt: An individual, non-secret value per password record. It makes precomputed mass attacks harder and ensures that identical passwords do not produce the same stored hash.
+- Cost parameters: They raise the effort needed to try password candidates.
+- Pepper: An extra secret value that must be protected separately from the password database. It replaces neither a salt nor a suitable hash method.
+
+Password hashing is intentionally more expensive than an ordinary hash for files. The concrete parameters must fit the application and current requirements.
+
+```mermaid
+flowchart TD
+  PW["Password at sign-in"]
+  SALT["Read or create an individual salt"]
+  KDF["Expensive method, for example Argon2id"]
+  STORE["Store salt and hash"]
+  CMP["Compare with the stored hash"]
+  PW --> SALT --> KDF --> STORE
+  KDF --> CMP
+
+  classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
+  classDef green fill:#e6f4ea,stroke:#188038,color:#174b2b,stroke-width:2px;
+  classDef amber fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px;
+  classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
+  class PW gray;
+  class SALT amber;
+  class KDF violet;
+  class STORE blue;
+  class CMP green;
+  linkStyle default stroke:#64748b,stroke-width:1.5px;
+```
 
 ## 5. Key management
 
-Strong cryptography provides little benefit if keys are unprotected. Key principles include:
+Good cryptography helps little if keys are left unprotected. Important principles:
 
 - Use keys only for defined purposes.
-- Strictly limit and log access.
-- Never store keys or secrets in source code or Git commits.
-- Plan rotation, revocation, backup, and recovery.
-- Give special protection to private keys and production secrets.
+- Limit and log access strictly.
+- Do not put keys or secrets into source code or Git commits.
+- Plan rotation, revocation, backup and recovery.
+- Protect private keys and production secrets especially carefully, in a hardware security module or a comparable key store if needed.
 
-## Key takeaways
+## Key points
 
-- Encryption protects content. Hashing produces a verification value.
-- TLS protects the connection, while TDE protects stored database files.
-- Passwords require a specialized, deliberately expensive hashing algorithm.
-- Keys and secrets are security assets that must themselves be protected.
+- Encryption protects content. Hashing produces a check value.
+- TLS protects the connection, TDE protects stored database files.
+- Passwords need a special, intentionally expensive hash method.
+- Keys and secrets are security objects in their own right.

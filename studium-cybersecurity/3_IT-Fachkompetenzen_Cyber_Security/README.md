@@ -12,7 +12,7 @@ This section documents my learning journey across specialist cybersecurity topic
 - [Cryptography](Kryptographie/README.md)
 - [Networks and Distributed Systems](Netzwerke_und_verteilte_Informationsverarbeitung/README.md)
 - [Cyber Security Project Workshop](Projektwerkstatt_Cyber_Security/README.md)
-- [Security of Data and Applications](Sicherheit_von_Daten_und_Anwendungen/README.en.md)
+- [Security of Data and Applications](Sicherheit_von_Daten_und_Anwendungen/README.md)
 - [Web Security and Penetration Testing](Web_Security_und_Penetration_Testing/README.md)
 
 ## Learning notes
