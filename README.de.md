@@ -24,7 +24,7 @@ flowchart LR
   END["Endgeräte"]
   P03["03 Autopilot"]
   P15["15 WDAC Audit-Modus"]
-  P21["21 Autopilot-Namen"]
+  P21["21 Autopilot-Namen (Teil 1)"]
   P17["17 App-Inventar"]
   P04["04 Apple nach Intune"]
   P01["01 Support-Kern"]
@@ -105,7 +105,17 @@ Umfang und Grenzen: Das Gate ist eine Schranke gegen bekannte Muster und keine L
 
 Ausprobieren: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/Invoke-CiGate.ps1 -SourcePath projects/02-powershell-modules-devsecops-ci/code/examples/scripts-red -OutputPath out/red`
 
-### Neu: WDAC im Audit-Modus und Windows Hello for Business
+### Neu: Fortlaufende Gerätenamen mit Autopilot (Teil 1)
+
+[projects/21-autopilot-sequential-device-naming](projects/21-autopilot-sequential-device-naming/README.de.md)
+
+Bei Entra Join kann Autopilot den Gerätenamen über %SERIAL% oder %RAND% bilden. Im Hybrid-Join ist diese Vorlage ausgegraut. Das Domain-Join-Profil nimmt nur ein Präfix, der Rest wird zufällig vergeben. Dieses Lab vergibt fortlaufende Inventarnummern außerhalb von Autopilot. Eine CSV ordnet Seriennummer und Name zu, der Abgleich mit Entra ID und Intune läuft über Graph, neue Geräte bekommen die nächste freie Nummer, Lücken bleiben leer. Eine Win32-App setzt den Namen nach dem Hybrid-Join in der Vorabbereitstellung (White Glove).
+
+![Gesamtüberblick: CSV, Graph, Entra ID, Intune und Win32-App bis zum benannten Gerät](projects/21-autopilot-sequential-device-naming/images/autopilot-architecture-overview.png)
+
+Teil 2 wird eine CI/CD-Pipeline mit Test-VM. Das ist geplant und noch nicht gebaut. Die Rename-App selbst steht in [Projekt 03](projects/03-autopilot-intune-app-deployment/README.de.md).
+
+### WDAC im Audit-Modus und Windows Hello for Business
 
 [Projekt 15](projects/15-wdac-audit-mode-codeintegrity/README.de.md) wertet CodeIntegrity-Ereignisse aus und lädt die CSV per Graph mit einer auf eine Site begrenzten Berechtigung hoch. [Projekt 16](projects/16-whfb-cloud-kerberos-trust/README.de.md) prüft die Bereitschaft für Cloud Kerberos Trust und trennt dabei Befund und nicht prüfbar.
 
@@ -129,7 +139,7 @@ Ausprobieren: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci
 | 16 | [Windows Hello for Business mit Cloud Kerberos Trust](projects/16-whfb-cloud-kerberos-trust/README.de.md) | Bereitschaftsprüfung für Geräte und Mandant |
 | 17 | [Anwendungsinventar und Update-Erkennung](projects/17-app-inventory-update-detection/README.de.md) | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
 | 19 | [Studienarbeit: Skriptablage nach Git](projects/19-thesis-script-share-to-git-devops/README.de.md) | Methodenbeschreibung, Skriptinventar |
-| 21 | [Windows Autopilot: fortlaufende Gerätenamen](projects/21-autopilot-sequential-device-naming/README.de.md) | Abgleich CSV, Entra ID und Intune per Graph, nächste freie Nummer ohne Lücken zu füllen, Plan vor Anwendung |
+| 21 | [Windows Autopilot: fortlaufende Gerätenamen (Teil 1)](projects/21-autopilot-sequential-device-naming/README.de.md) | Abgleich CSV, Entra ID und Intune per Graph, nächste freie Nummer ohne Lücken zu füllen, Win32-App nach Hybrid-Join, Reihe geplant |
 
 ## Weitere Bereiche
 

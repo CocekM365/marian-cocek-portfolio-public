@@ -24,7 +24,7 @@ flowchart LR
   END["Endpoints"]
   P03["03 Autopilot"]
   P15["15 WDAC audit mode"]
-  P21["21 Autopilot naming"]
+  P21["21 Autopilot naming (part 1)"]
   P17["17 App inventory"]
   P04["04 Apple to Intune"]
   P01["01 Support core"]
@@ -105,7 +105,17 @@ Scope and limits: the gate is a barrier against known patterns and no runtime co
 
 Try it: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/Invoke-CiGate.ps1 -SourcePath projects/02-powershell-modules-devsecops-ci/code/examples/scripts-red -OutputPath out/red`
 
-### New: WDAC in audit mode and Windows Hello for Business
+### New: Sequential device names with Autopilot (part 1)
+
+[projects/21-autopilot-sequential-device-naming](projects/21-autopilot-sequential-device-naming/README.en.md)
+
+With Entra join, Autopilot can build the device name from %SERIAL% or %RAND%. With hybrid join, that template is greyed out. The Domain Join profile only takes a prefix, and the rest is assigned at random. This lab assigns sequential inventory numbers outside of Autopilot. A CSV maps serial number to name, reconciliation with Entra ID and Intune runs through Graph, new devices get the next free number, and gaps stay empty. A Win32 app sets the name after the hybrid join during pre-provisioning (White Glove).
+
+![Overview: CSV, Graph, Entra ID, Intune and Win32 app up to the named device](projects/21-autopilot-sequential-device-naming/images/autopilot-architecture-overview.png)
+
+Part 2 will be a CI/CD pipeline with a test VM. That is planned and not built yet. The rename app itself is in [project 03](projects/03-autopilot-intune-app-deployment/README.en.md).
+
+### WDAC in audit mode and Windows Hello for Business
 
 [Project 15](projects/15-wdac-audit-mode-codeintegrity/README.en.md) evaluates CodeIntegrity events and uploads the CSV through Graph with a permission limited to one site. [Project 16](projects/16-whfb-cloud-kerberos-trust/README.en.md) checks readiness for cloud Kerberos trust and keeps finding and not checkable apart.
 
@@ -129,7 +139,7 @@ Try it: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/
 | 16 | [Windows Hello for Business with cloud Kerberos trust](projects/16-whfb-cloud-kerberos-trust/README.en.md) | readiness check for devices and tenant |
 | 17 | [Application inventory and update detection](projects/17-app-inventory-update-detection/README.en.md) | normalising, minimum versions, read-only batch requests |
 | 19 | [Study paper: script share to Git](projects/19-thesis-script-share-to-git-devops/README.en.md) | method description, script inventory |
-| 21 | [Windows Autopilot: sequential device names](projects/21-autopilot-sequential-device-naming/README.en.md) | reconciling CSV, Entra ID and Intune through Graph, next free number without filling gaps, plan before apply |
+| 21 | [Windows Autopilot: sequential device names (part 1)](projects/21-autopilot-sequential-device-naming/README.en.md) | reconciling CSV, Entra ID and Intune through Graph, next free number without filling gaps, Win32 app after hybrid join, series planned |
 
 ## More areas
 

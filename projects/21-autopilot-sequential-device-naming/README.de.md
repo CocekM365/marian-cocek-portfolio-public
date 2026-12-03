@@ -1,37 +1,57 @@
-# Windows Autopilot: fortlaufende Gerätenamen aus CSV und Graph
+# Windows Autopilot: fortlaufende Gerätenamen aus CSV und Graph (Teil 1)
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. Der Code ist für Windows PowerShell 5.1 geschrieben und mit PowerShell 7 unter Linux getestet. Es ist eine eigene Lab-Version und nicht der Code aus einem Unternehmen.
-
-## Kurzbeschreibung
-
-Neue Notebooks sollen über Windows Autopilot hybrid eingerichtet werden und dabei einen Namen mit fortlaufender Inventarnummer bekommen, zum Beispiel PC-0042. Intune kann das nicht. Dieses Projekt rechnet die Nummer außerhalb von Intune aus. Eine CSV ordnet Seriennummern Namen zu, der Abgleich mit Entra ID und Intune läuft über Microsoft Graph, und eine Win32-App setzt den Namen nach dem Domänenbeitritt. Das Vorbild aus der Praxis lief im ersten Rollout mit 40 Geräten. Dieses Lab bildet nur die Namenslogik ab.
-
-Die Rename-App selbst, den Erkennungsmarker und den Bereinigungsplan beschreibt [Projekt 03](../03-autopilot-intune-app-deployment/README.de.md). Dieses Projekt ergänzt davon die Frage, woher die Nummern kommen.
+Lab mit Testdaten. Der Code ist für Windows PowerShell 5.1 geschrieben und mit PowerShell 7 unter Linux getestet.
 
 ![Gesamtüberblick: CSV, Microsoft Graph, Entra ID, Intune und Win32-App bis zum benannten Gerät](images/autopilot-architecture-overview.png)
 
-## Problem
+## Worum es geht
 
-Bei Entra Join kann Autopilot den Namen über eine Vorlage setzen, mit %SERIAL% oder %RAND%. Im Hybrid-Join ist diese Vorlage im Autopilot-Profil ausgegraut. Das Domain-Join-Profil nimmt nur ein Präfix, die restlichen Zeichen werden zufällig vergeben. %SERIAL% steht dort nicht zur Verfügung. Eine fortlaufende Inventarnummer muss man deshalb außerhalb von Autopilot vergeben. Früher hing der Name davon ab, wer das Gerät aufgesetzt hat.
+Neue Notebooks sollen über Windows Autopilot hybrid eingerichtet werden und einen Namen mit fortlaufender Inventarnummer bekommen, zum Beispiel PC-0042. Das Präfix ist hier ein Platzhalter.
+
+Bei Entra Join kann Autopilot den Namen über %SERIAL% oder %RAND% setzen. Im Hybrid-Join ist diese Vorlage im Autopilot-Profil ausgegraut. Das Domain-Join-Profil nimmt nur ein Präfix, die restlichen Zeichen werden zufällig vergeben. %SERIAL% steht dort nicht zur Verfügung. Eine fortlaufende Inventarnummer muss man deshalb außerhalb von Autopilot vergeben. Früher hing der Name davon ab, wer das Gerät aufgesetzt hat.
 
 Das steht in der Microsoft-Dokumentation zu [Autopilot-Profilen](https://learn.microsoft.com/en-us/autopilot/profiles) und zum [Domain-Join-Profil](https://learn.microsoft.com/en-us/mem/intune/configuration/domain-join-configure).
 
+Ich habe die Vergabe automatisiert. Eine CSV ordnet Seriennummern und Namen zu. Der Abgleich mit Entra ID und Intune läuft über Microsoft Graph. Vergebene Nummern bleiben, neue Geräte bekommen die nächste freie, Lücken werden nicht gefüllt. Eine Win32-App setzt den Namen nach dem Hybrid-Join in der Vorabbereitstellung (White Glove). Den Namen tippt niemand mehr ein.
+
+Das Vorbild aus der Praxis lief im ersten Rollout mit 40 Geräten. Dieses Lab bildet die Namenslogik ab.
+
+Das ist Teil 1 einer Reihe. In Teil 2 wird daraus eine CI/CD-Pipeline, die jede Änderung auf einer Test-VM prüft. Das ist geplant. Gebaut ist bisher das Gerüst, nicht der volle Lauf.
+
+Die Rename-App selbst, den Erkennungsmarker und den Bereinigungsplan beschreibt [Projekt 03](../03-autopilot-intune-app-deployment/README.de.md).
+
+## Ablauf
+
+```mermaid
+flowchart LR
+  CSV["CSV<br/>Seriennummer und Name"]
+  GRAPH["Abgleich per Graph<br/>Entra ID und Intune"]
+  NUM["Nächste freie Nummer<br/>Lücken bleiben leer"]
+  JOIN["Hybrid-Join in der<br/>Vorabbereitstellung<br/>(White Glove)"]
+  APP["Win32-App<br/>setzt den Namen"]
+  CSV --> GRAPH
+  GRAPH --> NUM
+  NUM --> JOIN
+  JOIN --> APP
+
+  classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
+  classDef green fill:#e6f4ea,stroke:#188038,color:#174b2b,stroke-width:2px;
+  classDef amber fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px;
+  classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
+  class CSV gray;
+  class GRAPH violet;
+  class NUM blue;
+  class JOIN amber;
+  class APP green;
+  linkStyle default stroke:#64748b,stroke-width:1.5px;
+```
+
+## Nummernvergabe
+
 Der erste Ansatz, die Liste einfach hochzuzählen, funktionierte nicht. In Entra ID waren Nummern schon vergeben, die in der Liste fehlten. Ein Gerät hätte dann einen Namen bekommen, den ein anderes bereits trägt.
-
-## Umfang und Grenzen
-
-- Im Repository: Zahlenlogik (belegte Nummern, Plan, nächste freie Nummer), CSV mit Sicherung und Anhängen, Lesen der drei Geräte-Listen über einen eingesetzten Graph-Transport, Offline-Demo.
-- Nicht im Repository: Paketbau der Win32-App, Upload in Intune, Zuweisungen, Autopilot-Profile, Intune Connector für Active Directory und Hybrid-Join. Diese Teile stehen im Diagramm und nicht als Code da.
-- Graph wird nur lesend abgefragt (GET). Das Modul schreibt nichts in den Tenant.
-- Geräte ohne Domänenbeitritt, nur in Entra ID, sind im Schema nicht abgedeckt.
-- Der automatisierte End-to-End-Test in einer virtuellen Maschine mit Intune ist geplant und noch nicht umgesetzt. Gebaut ist das Gerüst, nicht der volle Lauf.
-- Das Präfix PC- und alle Seriennummern im Repository sind Platzhalter.
-
-## Ansatz
-
-Die Nummernlogik, von den Quellen bis zur CSV:
 
 ![Ablauf der Nummernvergabe mit Abgleich von CSV, Entra ID und Intune](images/autopilot-naming-flow.png)
 
@@ -85,7 +105,19 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-Der Ablauf der Bereitstellung mit Vorabbereitstellung (White Glove), in den der Name eingebettet ist:
+Deshalb gilt:
+
+- Belegt ist, was in der CSV, in Entra ID oder in Intune steht. Erst die Vereinigung aller drei verhindert doppelte Namen.
+- Bestehende Zeilen bleiben stehen. Ein Gerät, das schon einen Namen hat, behält ihn.
+- Ein Gerät mit gültigem Namen in Entra ID oder Intune übernimmt diesen Namen. Entra ID hat Vorrang, Intune kommt danach. Erst wenn beides fehlt, gibt es eine neue Nummer. Die Ausgabe nennt die Quelle.
+- Neue Geräte bekommen die höchste belegte Nummer plus eins. Lücken werden nicht gefüllt, weil eine freie Nummer zu einem Gerät gehören kann, das gerade außer Dienst ist.
+- Zwei Geräte mit derselben Nummer ergeben einen Konflikt. Dann wird nichts geschrieben.
+- Ohne `-Apply` entsteht nur ein Plan. Mit `-Apply` wird nur angehängt, und die alte Datei wird vorher gesichert.
+- Eine leere Geräteliste oder eine fehlende Graph-Antwort stoppt den Lauf. Eine leere Liste darf nie als "nichts zu tun" gelesen werden.
+- Die CSV ist UTF-8 mit BOM, damit Windows PowerShell 5.1 sie richtig liest. Der Quelltext bleibt reines ASCII.
+- Seriennummern mit Sonderzeichen werden abgelehnt, damit eine Zeile nicht aus der CSV ausbrechen kann.
+
+## Bereitstellung
 
 ![Bereitstellung mit Autopilot, Vorabbereitstellung (White Glove), Hybrid-Join und Rename-App](images/autopilot-provisioning.png)
 
@@ -128,38 +160,33 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Entscheidungen
+## Was im Lab steckt
 
-- Die Nummer entsteht außerhalb von Intune. Die Autopilot-Namensvorlage gilt für Entra Join. Im Hybrid-Join liefert das Domain-Join-Profil nur Präfix plus Zufallszeichen.
-- Belegt ist, was in der CSV, in Entra ID oder in Intune steht. Erst die Vereinigung aller drei verhindert doppelte Namen.
-- Bestehende Zeilen bleiben stehen. Ein Gerät, das schon einen Namen hat, behält ihn.
-- Ein Gerät mit gültigem Namen in Entra ID oder Intune übernimmt diesen Namen. Entra ID hat Vorrang, Intune kommt danach, und erst wenn beides fehlt, wird eine neue Nummer vergeben. Die Ausgabe nennt die Quelle.
-- Neue Geräte bekommen die höchste belegte Nummer plus eins. Lücken werden nicht gefüllt, weil eine freie Nummer ein Gerät sein kann, das gerade außer Dienst ist.
-- Zwei Geräte mit derselben Nummer ergeben einen Konflikt. Dann wird nichts geschrieben.
-- Ohne `-Apply` entsteht nur ein Plan. Mit `-Apply` wird nur angehängt, und die alte Datei wird vorher gesichert.
-- Eine leere Geräteliste oder eine fehlende Graph-Antwort stoppt den Lauf. Eine leere Liste darf nie als "nichts zu tun" gelesen werden.
-- Die CSV ist UTF-8 mit BOM, damit Windows PowerShell 5.1 sie richtig liest. Der Quelltext bleibt reines ASCII.
-- Seriennummern mit Sonderzeichen werden abgelehnt, damit eine Zeile nicht aus der CSV ausbrechen kann.
+- Im Repository: Zahlenlogik (belegte Nummern, Plan, nächste freie Nummer), CSV mit Sicherung und Anhängen, Lesen der drei Gerätelisten über einen eingesetzten Graph-Transport, Offline-Demo.
+- Nicht im Repository: Paketbau der Win32-App, Upload in Intune, Zuweisungen, Autopilot-Profile, Intune Connector für Active Directory und Hybrid-Join. Diese Teile stehen im Diagramm, nicht als Code.
+- Graph wird nur lesend abgefragt (GET). Das Modul schreibt nichts in den Tenant.
+- Geräte ohne Domänenbeitritt, die nur in Entra ID stehen, sind im Schema nicht abgedeckt.
+- Das Präfix PC- und alle Seriennummern im Repository sind Platzhalter.
 
 ## Was in der Praxis schiefging
 
-Diese Punkte stammen aus dem ersten Rollout und stehen hier als Erfahrung. Sie sind im Lab als Verhalten oder als Hinweis abgebildet.
+Diese Punkte stammen aus dem ersten Rollout.
 
 - PowerShell 5.1 ohne das Graph-Modul lieferte 0 Geräte. Graph-Abfragen gehören unter die PowerShell-Version mit dem benötigten Modul. Fehlt die Anmeldung, darf das Skript nicht mit einer leeren Liste weitermachen. Im Lab stoppt `Get-DeviceInventory` dann mit einer Fehlermeldung.
 - Die Umbenennung schlug mit Fehler 1603 fehl. Als Ursache gefunden wurde ein altes AD-Computerkonto mit einem BitLocker-Kindobjekt. Ein altes Konto mit abhängigen Objekten kann die Umbenennung blockieren. Das ist eine Eigenschaft der Umgebung und im Lab nicht nachgebaut.
 - Der Join scheiterte, wenn der Intune Connector für Active Directory fehlte. Der Hybrid-Join muss stehen, bevor die Rename-App läuft. Ohne funktionierenden Connector kommt es gar nicht bis zum Rename.
-- Bereinigung nur mit Dry-Run. Verwaiste Objekte werden mit engem Filter und Restore-Check angefasst, der Autopilot-Hash und das verknüpfte Entra-Gerät bleiben stehen. Der Plan dafür steht in Projekt 03.
+- Bereinigt wurde nur mit Dry-Run. Verwaiste Objekte werden mit engem Filter und Restore-Check angefasst, der Autopilot-Hash und das verknüpfte Entra-Gerät bleiben stehen. Der Plan dafür steht in Projekt 03.
 - Bei Hybrid sind zwei Entra-Geräteobjekte normal: die Vorbereitung durch Autopilot und später das synchronisierte Hybrid-Objekt.
 - Im ESP blockieren nur die nötigen Apps. Alles andere darf nachlaufen.
-- Ein gebautes Paket ist noch kein automatischer Rollout. Upload, Erkennung, Zuweisung und Neustart waren im Betrieb weiterhin Handarbeit.
+- Nach dem Paketbau blieben Upload, Erkennung, Zuweisung und Neustart im Betrieb Handarbeit.
 
-## Berechtigungen und Trade-offs
+## Kompromisse
 
 | Entscheidung | Grund | Preis |
 |---|---|---|
 | Graph nur lesend | Der Abgleich braucht nur Lesezugriff auf Autopilot-Identitäten, Entra-Geräte und Intune-Geräte | Die Anwendung der CSV und der Upload der App bleiben Handarbeit |
-| Namen als Plan, Schreiben nur mit `-Apply` | Ein Plan lässt sich prüfen, ein falscher Name im Gerät nicht mehr billig zurückholen | Ein zusätzlicher Schritt pro Lauf |
-| Sicherung vor jedem Schreiben | Die CSV ist die einzige Quelle für vergebene Nummern | Alte Sicherungsdateien müssen jemand aufräumen |
+| Namen als Plan, Schreiben nur mit `-Apply` | Ein Plan lässt sich prüfen, ein falscher Name im Gerät lässt sich nicht mehr billig zurückholen | Ein zusätzlicher Schritt pro Lauf |
+| Sicherung vor jedem Schreiben | Die CSV ist die einzige Quelle für vergebene Nummern | Alte Sicherungsdateien muss jemand aufräumen |
 | Nur anhängen | Bestehende Namen dürfen sich nie ändern | Ein Fehler in einer alten Zeile wird nicht automatisch korrigiert |
 | Lücken nicht füllen | Eine freie Nummer kann zu einem stillgelegten Gerät gehören | Die Nummern laufen mit der Zeit höher als die Zahl der Geräte |
 | Mapping mit Seriennummern in der CSV | Die Rename-App liest sie mit Bordmitteln | Die Datei gehört in ein geschütztes Paket, sie enthält Seriennummern |
@@ -188,7 +215,7 @@ LAB-SN-008   PC-0010      New    Next free number
 
 Die Nummern 4 und 6 bleiben frei. Ein zweiter Lauf auf denselben Daten ändert nichts. Die vollständige Ausgabe steht in `code/examples/expected-output.txt`.
 
-## Testmatrix
+## Tests
 
 | Ebene | Wie geprüft | Stand |
 |---|---|---|
@@ -198,7 +225,7 @@ Die Nummern 4 und 6 bleiben frei. Ein zweiter Lauf auf denselben Daten ändert n
 | Offline-Demo | Test vergleicht die Ausgabe mit der gespeicherten Datei | grün |
 | PowerShell 7 unter Linux | alle Tests | ja |
 | Windows PowerShell 5.1 | Code geschrieben dafür, nicht getestet | offen |
-| Graph, Intune, Autopilot, virtuelle Maschine | nicht getestet | offen, End-to-End-Test geplant |
+| Graph, Intune, Autopilot, virtuelle Maschine | nicht getestet | offen, geplant für Teil 2 |
 
 ## Ausführen
 

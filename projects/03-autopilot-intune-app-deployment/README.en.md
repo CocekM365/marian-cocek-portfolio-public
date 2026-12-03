@@ -6,7 +6,7 @@ Lab project with synthetic data. The code is written for Windows PowerShell 5.1 
 
 ## Summary
 
-How the running numbers are created is described in [project 21](../21-autopilot-sequential-device-naming/README.en.md).
+How the running numbers are created is described in [project 21 (part 1)](../21-autopilot-sequential-device-naming/README.en.md).
 
 Hybrid deployment of notebooks with a rename app shipped as a Win32 app. A CSV maps serial numbers to target names. The detection marker appears only after a successful rename. The clean-up of old device objects computes a plan as a dry run and leaves Autopilot identities and test devices alone.
 

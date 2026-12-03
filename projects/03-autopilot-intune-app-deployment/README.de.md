@@ -6,7 +6,7 @@ Lab-Projekt mit synthetischen Daten. Der Code ist für Windows PowerShell 5.1 ge
 
 ## Kurzbeschreibung
 
-Wie die laufenden Nummern entstehen, beschreibt [Projekt 21](../21-autopilot-sequential-device-naming/README.de.md).
+Wie die laufenden Nummern entstehen, beschreibt [Projekt 21 (Teil 1)](../21-autopilot-sequential-device-naming/README.de.md).
 
 Hybrid-Bereitstellung von Notebooks mit einer Rename-App als Win32-App. Eine CSV ordnet Seriennummern Zielnamen zu. Der Erkennungsmarker entsteht erst nach erfolgreicher Umbenennung. Die Bereinigung alter Geräteobjekte rechnet einen Plan im Dry-Run und lässt Autopilot-Identitäten und Testgeräte stehen.
 
