@@ -10,7 +10,7 @@ Dieser Bereich enthält eigene Lernnotizen und Reflexionen zu übertragbaren Kom
 
 ## Lernnotizen
 
-Bisher wurden noch keine Notizen veröffentlicht.
+Zum wissenschaftlichen Arbeiten liegen eigene Notizen vor. Die übrigen Themen ergänze ich, sobald ich sie bearbeitet habe.
 
 ## Regeln für Inhalte
 
