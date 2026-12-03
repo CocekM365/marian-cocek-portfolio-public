@@ -4,11 +4,11 @@ This directory documents my own learning notes and practical examples for the Pr
 
 ## Learning path
 
-1. [Loops and Repetition](01_schleifen.en.md)
-2. [Functions and Modularization](02_funktionen.en.md)
-3. [Lists, Tuples, Files, and Error Handling](03_datenstrukturen_und_dateien.en.md)
-4. [Strings, Recursion, and Charts](04_strings_rekursion_und_diagramme.en.md)
-5. [Original Practice Exercises](05_uebungen.en.md)
+1. [Loops and Repetition](01_loops_and_repetition.en.md)
+2. [Functions and Modularization](02_functions_and_modularization.en.md)
+3. [Lists, Tuples, Files, and Error Handling](03_lists_tuples_files_and_error_handling.en.md)
+4. [Strings, Recursion, and Charts](04_strings_recursion_and_charts.en.md)
+5. [Original Practice Exercises](05_exercises.en.md)
 
 ## Learning objectives
 

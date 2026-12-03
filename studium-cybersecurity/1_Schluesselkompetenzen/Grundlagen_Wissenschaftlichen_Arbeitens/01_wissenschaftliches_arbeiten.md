@@ -1,6 +1,6 @@
 # Wissenschaftliches Arbeiten
 
-> Sprache: Deutsch · [English version](01_wissenschaftliches_arbeiten.en.md)
+> Sprache: Deutsch · [English version](01_academic_research_and_writing.en.md)
 
 Diese Notizen fassen zusammen, was ich mir aus dem ersten Teil des Moduls behalten habe. Sie ersetzen kein Lehrbuch und sind keine Prüfungsantworten.
 

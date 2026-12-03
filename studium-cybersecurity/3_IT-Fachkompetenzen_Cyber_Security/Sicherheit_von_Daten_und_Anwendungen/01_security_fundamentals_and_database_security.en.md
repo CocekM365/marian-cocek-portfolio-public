@@ -62,7 +62,7 @@ Examples:
 - Missing updates can leave known weaknesses open.
 - An unprotected backup can expose sensitive data.
 
-Risk treatment can avoid, reduce, transfer or consciously accept a risk. The decision should be recorded and reviewed regularly. Common frameworks include ISO/IEC 27001 and the NIST Cybersecurity Framework. The concrete steps of a risk assessment are in the [note on threat modelling](07_bedrohungsmodellierung.en.md).
+Risk treatment can avoid, reduce, transfer or consciously accept a risk. The decision should be recorded and reviewed regularly. Common frameworks include ISO/IEC 27001 and the NIST Cybersecurity Framework. The concrete steps of a risk assessment are in the [note on threat modelling](07_threat_modelling_and_risk_analysis.en.md).
 
 ## 3. Access control
 
@@ -122,7 +122,7 @@ Important measures:
 2. Role-based grants: Permissions are managed through roles where possible, not in an uncontrolled way per person.
 3. Separation of duties: Application, administration and audit accounts should not be combined without need.
 4. Data minimisation: Store only the personal data that is necessary, and only for as long as required.
-5. Backups and restore tests: A backup is only reliable once a restore has been tested. Details are in the [note on backup and recovery](08_datensicherung_und_recovery.en.md).
+5. Backups and restore tests: A backup is only reliable once a restore has been tested. Details are in the [note on backup and recovery](08_backup_and_recovery.en.md).
 6. Logging and auditing: Make access and privileged changes traceable. Evaluation needs clear ownership, otherwise logs stay unused.
 7. Baseline hardening: Turn off unused services and default accounts, choose a secure starting configuration and keep the attack surface small.
 8. Patch and vulnerability management: Keep database software, operating systems and dependencies up to date.

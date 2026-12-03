@@ -106,7 +106,7 @@ Explain why `with open` and `except FileNotFoundError` are useful here.
 
 ## 8. Understand recursion
 
-Explain the base case and recursive step in your own words. Then trace the calls made by `sum_to(4)` in [Strings, Recursion, and Charts](04_strings_rekursion_und_diagramme.en.md).
+Explain the base case and recursive step in your own words. Then trace the calls made by `sum_to(4)` in [Strings, Recursion, and Charts](04_strings_recursion_and_charts.en.md).
 
 ## Self-check
 
