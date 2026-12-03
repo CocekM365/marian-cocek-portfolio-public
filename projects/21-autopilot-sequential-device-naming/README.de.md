@@ -30,7 +30,7 @@ Graph nutze ich nur lesend. Der Abgleich braucht Lesezugriff auf Autopilot-Ident
 
 Ohne `-Apply` entsteht nur ein Plan. Mit `-Apply` wird nur angehängt, die alte Datei wird vorher gesichert. Eine leere Geräteliste oder eine fehlende Graph-Antwort bricht den Lauf ab. Eine leere Antwort darf nicht als "nichts zu tun" gelten.
 
-In der Vorabbereitstellung (White Glove) tritt das Gerät zuerst mit einem Zufallsnamen der Domäne bei. Sobald es in der Domäne ist, setzt eine Win32-App den richtigen Namen, danach folgt ein Neustart. Den Namen tippt niemand mehr ein. Bereinigt wird erst nach Prüfung des Dry-Runs. Der Plan dafür steht in Projekt 03.
+In der Vorabbereitstellung (White Glove) wird der Domänenbeitritt mit dem Zufallsnamen aus dem Domain-Join-Profil abgeschlossen. Danach benennt eine Win32-App das Gerät um und startet es neu. Den Namen tippt niemand mehr ein. Bereinigt wird erst nach Prüfung des Dry-Runs. Der Plan dafür steht in Projekt 03.
 
 Die CSV ist UTF-8 mit BOM, damit Windows PowerShell 5.1 sie richtig liest. Der Quelltext bleibt reines ASCII. Seriennummern mit Sonderzeichen lehne ich ab, damit eine Seriennummer die CSV-Struktur nicht verändern kann.
 
@@ -41,11 +41,13 @@ flowchart LR
   CSV["CSV<br/>Seriennummer und Name"]
   GRAPH["Graph-Abfragen<br/>Autopilot-Identitäten, Entra ID und Intune"]
   NUM["Nummer nach der höchsten belegten<br/>Lücken bleiben leer"]
+  NAMEDCSV["Erweiterte Namens-CSV"]
   JOIN["Hybrid-Join mit Zufallsnamen<br/>in der Vorabbereitstellung<br/>(White Glove)"]
   APP["Win32-App<br/>setzt den Namen"]
   CSV --> NUM
   GRAPH --> NUM
-  NUM --> JOIN
+  NUM --> NAMEDCSV
+  NAMEDCSV --> APP
   JOIN --> APP
 
   classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
@@ -54,7 +56,7 @@ flowchart LR
   classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
   classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
   class CSV gray;
-  class GRAPH violet;
+  class GRAPH,NAMEDCSV violet;
   class NUM blue;
   class JOIN amber;
   class APP green;
@@ -193,7 +195,7 @@ Der Hybrid-Join setzt einen verfügbaren Intune Connector für Active Directory 
 
 Bereinigt wird erst nach Prüfung des Dry-Runs. Verwaiste Objekte werden mit engem Filter und Restore-Check angefasst, der Autopilot-Hash und das verknüpfte Entra-Gerät bleiben stehen. Der Plan dafür steht in Projekt 03.
 
-Bei Hybrid kann es vorübergehend zwei Entra-Geräteobjekte geben: das durch Autopilot vorbereitete Objekt und das später synchronisierte Hybrid-Objekt. Im ESP blockieren nur die nötigen Apps, alles andere darf nachlaufen. Nach dem Paketbau blieben Upload, Erkennung, Zuweisung und Neustart im Betrieb Handarbeit.
+Bei Hybrid kann es vorübergehend zwei Entra-Geräteobjekte geben: das durch Autopilot vorbereitete Objekt und das später synchronisierte Hybrid-Objekt. Im ESP blockieren nur die nötigen Apps, alles andere darf nachlaufen. Nach dem Paketbau blieben Upload, Erkennung und Zuweisung im Betrieb Handarbeit.
 
 ## Grenzen
 

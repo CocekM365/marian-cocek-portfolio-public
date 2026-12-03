@@ -30,7 +30,7 @@ Graph is used read-only. The reconciliation only needs read access to Autopilot 
 
 Without `-Apply` the result is only a plan. With `-Apply` rows are only appended, and the old file is backed up first. An empty device list or a missing Graph answer stops the run. An empty answer must not be treated as "nothing to do".
 
-During pre-provisioning (White Glove), the device first joins the domain with a random name. As soon as it is in the domain, a Win32 app sets the correct name, then a restart follows. Nobody types the name in by hand. Cleanup is performed only after the dry run has been reviewed. The plan for that is in project 03.
+During pre-provisioning (White Glove), the domain join is completed with the random name from the Domain Join profile. A Win32 app then renames the device and restarts it. Nobody types the name in by hand. Cleanup is performed only after the dry run has been reviewed. The plan for that is in project 03.
 
 The CSV is UTF-8 with BOM so Windows PowerShell 5.1 reads it correctly. The source text stays plain ASCII. I reject serial numbers with special characters, so a serial number cannot change the CSV structure.
 
@@ -41,11 +41,13 @@ flowchart LR
   CSV["CSV<br/>serial number and name"]
   GRAPH["Graph queries<br/>Autopilot identities, Entra ID and Intune"]
   NUM["Number after the highest in use<br/>gaps stay empty"]
+  NAMEDCSV["Extended naming CSV"]
   JOIN["Hybrid join with a random name<br/>during pre-provisioning<br/>(White Glove)"]
   APP["Win32 app<br/>sets the name"]
   CSV --> NUM
   GRAPH --> NUM
-  NUM --> JOIN
+  NUM --> NAMEDCSV
+  NAMEDCSV --> APP
   JOIN --> APP
 
   classDef blue fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:2px;
@@ -54,7 +56,7 @@ flowchart LR
   classDef violet fill:#ede9fe,stroke:#6d28d9,color:#4c1d95,stroke-width:2px;
   classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px;
   class CSV gray;
-  class GRAPH violet;
+  class GRAPH,NAMEDCSV violet;
   class NUM blue;
   class JOIN amber;
   class APP green;
@@ -193,7 +195,7 @@ Hybrid join requires an available Intune Connector for Active Directory. The hyb
 
 Cleanup is performed only after the dry run has been reviewed. Orphaned objects are handled with a narrow filter and a restore check, and the Autopilot hash and the linked Entra device stay. The plan for this is in project 03.
 
-With hybrid join, there can temporarily be two Entra device objects: the object prepared by Autopilot and the hybrid object synced later. In the ESP only the required apps block, and everything else may follow later. After the package was built, upload, detection, assignment and restart were still manual work in operation.
+With hybrid join, there can temporarily be two Entra device objects: the object prepared by Autopilot and the hybrid object synced later. In the ESP only the required apps block, and everything else may follow later. After the package was built, upload, detection and assignment were still manual work in operation.
 
 ## Limits
 
