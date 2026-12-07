@@ -4,6 +4,8 @@
 
 This folder holds my own study notes for the module on the fundamentals of academic research and writing. The texts are written in my own words. Course scripts, assignment texts, sample answers, interview transcripts and personal data do not belong here.
 
+The study paper was graded 1 (45 of 50 points). The short version contains the subject foundations and the method. Results, interview analysis, conclusions, the full text and the appendices are not published.
+
 ## Learning path
 
 1. [Academic research and writing](01_academic_research_and_writing.en.md)
@@ -49,7 +51,8 @@ flowchart TD
 
 - [x] Study notes on the foundations written
 - [x] Study paper prepared, including interviews, coding and reflection
-- [ ] The paper itself, the interview texts and the coding records remain unpublished
+- [x] Short version with foundations, method and grade published
+- [ ] Results, interview analysis, conclusions, the full text and the appendices remain unpublished
 
 ## Content policy
 

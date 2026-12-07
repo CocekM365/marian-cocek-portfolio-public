@@ -4,6 +4,8 @@
 
 In diesem Ordner sammle ich eigene Lernnotizen zum Modul Grundlagen wissenschaftlichen Arbeitens. Die Texte sind in meinen Worten formuliert. Hochschulskripte, Aufgabenstellungen, Musterlösungen, Interviewtranskripte und personenbezogene Daten gehören nicht hierher.
 
+Die Studienarbeit wurde mit Note 1 (45 von 50 Punkten) bewertet. Die Kurzfassung enthält die fachlichen Grundlagen und die Methode. Ergebnisse, Interviewauswertung, Schlussfolgerungen, Volltext und Anhänge sind nicht veröffentlicht.
+
 ## Lernpfad
 
 1. [Wissenschaftliches Arbeiten](01_wissenschaftliches_arbeiten.md)
@@ -49,7 +51,8 @@ flowchart TD
 
 - [x] Lernnotizen zu den Grundlagen formuliert
 - [x] Studienarbeit ausgearbeitet, einschließlich Interviews, Kodierung und Reflexion
-- [ ] Die Ausarbeitung selbst, die Interviewtexte und die Kodierunterlagen bleiben unveröffentlicht
+- [x] Kurzfassung mit Grundlagen, Methode und Note veröffentlicht
+- [ ] Ergebnisse, Interviewauswertung, Schlussfolgerungen, Volltext und Anhänge bleiben unveröffentlicht
 
 ## Regeln für Inhalte
 

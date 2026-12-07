@@ -138,7 +138,7 @@ The repository shows the naming logic with neutral test data, because company da
 | 15 | [WDAC in audit mode](projects/15-wdac-audit-mode-codeintegrity/README.en.md) | evaluate CodeIntegrity events, upload through Graph with Sites.Selected |
 | 16 | [Windows Hello for Business with cloud Kerberos trust](projects/16-whfb-cloud-kerberos-trust/README.en.md) | readiness check for devices and tenant |
 | 17 | [Application inventory and update detection](projects/17-app-inventory-update-detection/README.en.md) | normalising, minimum versions, read-only batch requests |
-| 19 | [Study paper: script share to Git](projects/19-thesis-script-share-to-git-devops/README.en.md) | method description, script inventory |
+| 19 | [Study paper: script share to Git and CI/CD](projects/19-thesis-script-share-to-git-devops/README.en.md) | method description, script inventory |
 | 21 | [Windows Autopilot: unique, ascending device names (part 1)](projects/21-autopilot-sequential-device-naming/README.en.md) | in production use, reconciling CSV, Entra ID and Intune through Graph, number after the highest in use without filling gaps, Win32 app after hybrid join |
 
 ## More areas

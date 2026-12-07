@@ -1,4 +1,4 @@
-# Study paper: from a script share to Git and Azure DevOps
+# Study paper: from a script share to Git and CI/CD
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
@@ -6,15 +6,17 @@ Lab project with synthetic data. PowerShell 7 and Pester.
 
 Method description of a study paper on introducing Git and CI from the point of view of those involved, plus a lab tool for the first step of a migration, the inventory.
 
+A short version with the subject foundations, the method and the grade is in [Study paper on CI/CD in a DevSecOps context](../../studium-cybersecurity/1_Schluesselkompetenzen/Grundlagen_Wissenschaftlichen_Arbeitens/02_study_paper_cicd_devsecops.en.md).
+
 ## Method
 
 ```mermaid
 flowchart LR
   LIT["Literature and method"]
   CAT["Deductive categories<br/>fixed before the interviews"]
-  INT["Guided interviews<br/>roles instead of names"]
+  INT["Guided interviews<br/>without names"]
   QCA["Qualitative content analysis"]
-  REC["Recommendations"]
+  REC["Documentation"]
   LIT --> CAT
   CAT --> INT
   INT --> QCA
@@ -33,15 +35,15 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-Qualitative content analysis after Mayring (2022), interviewing and quality criteria after Renner and Jacob (2020), complemented by Döring (2023). The categories are fixed before the interviews, so the analysis stays traceable and does not find only what it looks for. People appear as roles only, anonymisation starts at transcription.
+Qualitative content analysis after Mayring (2022), interviewing and quality criteria after Renner and Jacob (2020), complemented by Döring (2023). The categories are fixed before the interviews, so the analysis stays traceable. People appear without names.
 
 ## Not published
 
-Interview contents, transcripts, names, coding of individual statements, working files and submission and grading state. This page describes the procedure only.
+The full text, interview contents, transcripts, names, coding, appendices and working files remain unpublished. This page describes the procedure only and points to the short version.
 
 ## Lab tool: the inventory
 
-Before any discussion of tools a migration needs a list: what exists, what is duplicated, what is broken, what uses deprecated modules. `Get-ScriptInventory` returns per script path, size, SHA256, parse errors, deprecated modules such as MSOnline and AzureAD, a hint for hard-coded secrets and whether a test sits next to it. `Get-InventorySummary` summarises status and duplicates by hash. 8 Pester tests with a synthetic script share under PowerShell 7 on Linux.
+Before any discussion of tools a migration needs a list: what exists, what is duplicated, what is broken, what uses deprecated modules. `Get-ScriptInventory` returns per script path, size, SHA256, parse errors, deprecated modules, a hint for hard-coded secrets and whether a test sits next to it. `Get-InventorySummary` summarises status and duplicates by hash. 8 Pester tests with a synthetic script share under PowerShell 7 on Linux.
 
 ```powershell
 Import-Module ./code/ScriptInventory.psm1

@@ -1,4 +1,4 @@
-# Studienarbeit: Von der Skriptablage zu Git und Azure DevOps
+# Studienarbeit: Von der Skriptablage zu Git und CI/CD
 
 > Sprache: Deutsch · [English version](README.en.md)
 
@@ -6,15 +6,17 @@ Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
 
 Methodenbeschreibung einer Studienarbeit über die Einführung von Git und CI aus der Sicht der Beteiligten, dazu ein Lab-Werkzeug für den ersten Schritt einer Migration, das Inventar.
 
+Eine Kurzfassung mit den fachlichen Grundlagen, der Methode und der Note steht unter [Studienarbeit zu CI/CD im DevSecOps-Kontext](../../studium-cybersecurity/1_Schluesselkompetenzen/Grundlagen_Wissenschaftlichen_Arbeitens/02_studienarbeit.md).
+
 ## Methode
 
 ```mermaid
 flowchart LR
   LIT["Literatur und Methode"]
   CAT["Deduktive Kategorien<br/>vor den Interviews festgelegt"]
-  INT["Leitfadeninterviews<br/>Rollen statt Namen"]
+  INT["Leitfadeninterviews<br/>ohne Namen"]
   QCA["Qualitative Inhaltsanalyse"]
-  REC["Empfehlungen"]
+  REC["Dokumentation"]
   LIT --> CAT
   CAT --> INT
   INT --> QCA
@@ -33,15 +35,15 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-Qualitative Inhaltsanalyse nach Mayring (2022), Interviewführung und Gütekriterien nach Renner und Jacob (2020), ergänzt durch Döring (2023). Die Kategorien werden vor den Interviews festgelegt, damit die Analyse nachvollziehbar bleibt und nicht findet, was sie sucht. Personen erscheinen nur als Rollen, die Anonymisierung beginnt bei der Transkription.
+Qualitative Inhaltsanalyse nach Mayring (2022), Interviewführung und Gütekriterien nach Renner und Jacob (2020), ergänzt durch Döring (2023). Die Kategorien werden vor den Interviews festgelegt, damit die Analyse nachvollziehbar bleibt. Personen erscheinen ohne Namen.
 
 ## Nicht veröffentlicht
 
-Interviewinhalte, Transkripte, Namen, Kodierungen einzelner Aussagen, Arbeitsdateien sowie Abgabe- und Bewertungsstand. Diese Seite beschreibt nur das Vorgehen.
+Volltext, Interviewinhalte, Transkripte, Namen, Kodierungen, Anhänge und Arbeitsdateien bleiben unveröffentlicht. Diese Seite beschreibt nur das Vorgehen und verweist auf die Kurzfassung.
 
 ## Lab-Werkzeug: das Inventar
 
-Vor jeder Werkzeugdiskussion braucht eine Migration eine Liste: was gibt es, was ist doppelt, was ist kaputt, was nutzt veraltete Module. `Get-ScriptInventory` liefert je Skript Pfad, Größe, SHA256, Parse-Fehler, veraltete Module wie MSOnline und AzureAD, einen Hinweis auf fest eingetragene Geheimnisse und ob ein Test daneben liegt. `Get-InventorySummary` fasst Status und Duplikate nach Hash zusammen. 8 Pester-Tests mit einer synthetischen Skriptablage unter PowerShell 7 auf Linux.
+Vor jeder Werkzeugdiskussion braucht eine Migration eine Liste: was gibt es, was ist doppelt, was ist kaputt, was nutzt veraltete Module. `Get-ScriptInventory` liefert je Skript Pfad, Größe, SHA256, Parse-Fehler, veraltete Module, einen Hinweis auf fest eingetragene Geheimnisse und ob ein Test daneben liegt. `Get-InventorySummary` fasst Status und Duplikate nach Hash zusammen. 8 Pester-Tests mit einer synthetischen Skriptablage unter PowerShell 7 auf Linux.
 
 ```powershell
 Import-Module ./code/ScriptInventory.psm1
