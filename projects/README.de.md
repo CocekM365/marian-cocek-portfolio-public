@@ -23,6 +23,7 @@ Projekte mit synthetischen Daten aus den Bereichen Endpoint Management, Microsof
 | 17 | [Anwendungsinventar und Update-Erkennung](17-app-inventory-update-detection/README.de.md) | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
 | 19 | [Studienarbeit: Skriptablage nach Git und CI/CD](19-thesis-script-share-to-git-devops/README.de.md) | Methodenbeschreibung, Skriptinventar |
 | 21 | [Windows Autopilot: eindeutige, aufsteigende Gerätenamen (Teil 1)](21-autopilot-sequential-device-naming/README.de.md) | im Einsatz, Abgleich CSV, Entra ID und Intune per Graph, Nummer nach der höchsten belegten ohne Lücken zu füllen, Win32-App nach Hybrid-Join |
+| 22 | [TeamViewer Host per Intune auf 15.84.7 aktualisieren (CVE-2026-125690)](22-teamviewer-cve-intune-update/README.de.md) | Entwurf, Win32-App mit Update-Skript, Detection- und Requirement-Skript, Pilot vor Rollout |
 
 Die Nummern folgen der ursprünglichen Projektliste. Lücken in der Nummerierung sind gewollt.
 
