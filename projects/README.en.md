@@ -23,6 +23,7 @@ Projects with synthetic data from endpoint management, Microsoft 365, security, 
 | 17 | [Application inventory and update detection](17-app-inventory-update-detection/README.en.md) | normalising, minimum versions, read-only batch requests |
 | 19 | [Study paper: script share to Git and CI/CD](19-thesis-script-share-to-git-devops/README.en.md) | method description, script inventory |
 | 21 | [Windows Autopilot: unique, ascending device names (part 1)](21-autopilot-sequential-device-naming/README.en.md) | in production use, reconciling CSV, Entra ID and Intune through Graph, number after the highest in use without filling gaps, Win32 app after hybrid join |
+| 22 | [Updating TeamViewer Host to 15.84.7 with Intune (CVE-2026-125690)](22-teamviewer-cve-intune-update/README.en.md) | draft, Win32 app with update script, detection and requirement script, pilot before rollout |
 
 The numbers follow the original project list. Gaps in the numbering are intentional.
 

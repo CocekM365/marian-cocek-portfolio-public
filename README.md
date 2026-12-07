@@ -25,6 +25,7 @@ flowchart LR
   P03["03 Autopilot"]
   P15["15 WDAC audit mode"]
   P21["21 Autopilot naming (part 1)"]
+  P22["22 TeamViewer update (CVE)"]
   P17["17 App inventory"]
   P04["04 Apple to Intune"]
   P01["01 Support core"]
@@ -48,6 +49,7 @@ flowchart LR
   END --> P15
   END --> P17
   END --> P21
+  END --> P22
   END --> P04
   END --> P01
   AUT --> P02
@@ -68,7 +70,7 @@ flowchart LR
   class P05,P16,P03,P15,P02,P21 green;
   class AUT,P14 amber;
   class COL,P07,P10,P11,P12,P13 red;
-  class END,P17,P04,P01 violet;
+  class END,P17,P04,P01,P22 violet;
   class CORE gray;
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
@@ -140,6 +142,7 @@ The repository shows the naming logic with neutral test data, because company da
 | 17 | [Application inventory and update detection](projects/17-app-inventory-update-detection/README.en.md) | normalising, minimum versions, read-only batch requests |
 | 19 | [Study paper: script share to Git and CI/CD](projects/19-thesis-script-share-to-git-devops/README.en.md) | method description, script inventory |
 | 21 | [Windows Autopilot: unique, ascending device names (part 1)](projects/21-autopilot-sequential-device-naming/README.en.md) | in production use, reconciling CSV, Entra ID and Intune through Graph, number after the highest in use without filling gaps, Win32 app after hybrid join |
+| 22 | [Updating TeamViewer Host to 15.84.7 with Intune (CVE-2026-125690)](projects/22-teamviewer-cve-intune-update/README.en.md) | draft, Win32 app with update script, detection and requirement script, pilot before rollout |
 
 ## More areas
 

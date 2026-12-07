@@ -25,6 +25,7 @@ flowchart LR
   P03["03 Autopilot"]
   P15["15 WDAC Audit-Modus"]
   P21["21 Autopilot-Namen (Teil 1)"]
+  P22["22 TeamViewer-Update (CVE)"]
   P17["17 App-Inventar"]
   P04["04 Apple nach Intune"]
   P01["01 Support-Kern"]
@@ -48,6 +49,7 @@ flowchart LR
   END --> P15
   END --> P17
   END --> P21
+  END --> P22
   END --> P04
   END --> P01
   AUT --> P02
@@ -68,7 +70,7 @@ flowchart LR
   class P05,P16,P03,P15,P02,P21 green;
   class AUT,P14 amber;
   class COL,P07,P10,P11,P12,P13 red;
-  class END,P17,P04,P01 violet;
+  class END,P17,P04,P01,P22 violet;
   class CORE gray;
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
@@ -140,6 +142,7 @@ Das Repository zeigt die Namenslogik mit neutralen Testdaten, weil Firmendaten n
 | 17 | [Anwendungsinventar und Update-Erkennung](projects/17-app-inventory-update-detection/README.de.md) | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
 | 19 | [Studienarbeit: Skriptablage nach Git und CI/CD](projects/19-thesis-script-share-to-git-devops/README.de.md) | Methodenbeschreibung, Skriptinventar |
 | 21 | [Windows Autopilot: eindeutige, aufsteigende Gerätenamen (Teil 1)](projects/21-autopilot-sequential-device-naming/README.de.md) | im Einsatz, Abgleich CSV, Entra ID und Intune per Graph, Nummer nach der höchsten belegten ohne Lücken zu füllen, Win32-App nach Hybrid-Join |
+| 22 | [TeamViewer Host per Intune auf 15.84.7 aktualisieren (CVE-2026-125690)](projects/22-teamviewer-cve-intune-update/README.de.md) | Entwurf, Win32-App mit Update-Skript, Detection- und Requirement-Skript, Pilot vor Rollout |
 
 ## Weitere Bereiche
 
