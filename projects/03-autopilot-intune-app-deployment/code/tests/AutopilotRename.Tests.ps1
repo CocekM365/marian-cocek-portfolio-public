@@ -6,7 +6,7 @@
     $script:devices = @(
         [pscustomobject]@{ SerialNumber = 'SN-0003'; GroupTag = 'Standard' }
         [pscustomobject]@{ SerialNumber = 'SN-0001'; GroupTag = 'Standard' }
-        [pscustomobject]@{ SerialNumber = 'SN-0002'; GroupTag = 'LabTest' }
+        [pscustomobject]@{ SerialNumber = 'SN-0002'; GroupTag = 'SampleTag' }
         [pscustomobject]@{ SerialNumber = ''; GroupTag = 'Standard' }
     )
 }
@@ -18,7 +18,7 @@ AfterAll {
 
 Describe 'New-RenameMapping' {
     It 'numbers sorted serials, skips empty serials and excluded tags' {
-        $m = @(New-RenameMapping -Devices $devices -NamePrefix 'NB' -StartNumber 7 -ExcludeGroupTag 'LabTest')
+        $m = @(New-RenameMapping -Devices $devices -NamePrefix 'NB' -StartNumber 7 -ExcludeGroupTag 'SampleTag')
         $m | Should -HaveCount 2
         $m[0].SerialNumber | Should -Be 'SN-0001'
         $m[0].ComputerName | Should -Be 'NB0007'
@@ -149,11 +149,11 @@ Describe 'Get-DeviceCleanupPlan' {
     }
 }
 
-Describe 'Offline demo' {
-    It 'shows the documented result with synthetic devices' {
-        $text = (& pwsh -NoProfile -File (Join-Path $PSScriptRoot '..' 'examples' 'Invoke-OfflineDemo.ps1')) -join "`n"
+Describe 'Sample run' {
+    It 'shows the documented result with neutral test devices' {
+        $text = (& pwsh -NoProfile -File (Join-Path $PSScriptRoot '..' 'examples' 'Invoke-SampleRun.ps1')) -join "`n"
         $LASTEXITCODE | Should -Be 0
-        $text | Should -Match 'Status SUCCESS, DESKTOP-LAB01 to NB0003, marker present: True'
+        $text | Should -Match 'Status SUCCESS, DESKTOP-TEST01 to NB0003, marker present: True'
         $text | Should -Match 'marker present: False, message: Serial number not in mapping'
         $text | Should -Match 'OLD-NB-07\s+Remove \(dry run\)'
         $text | Should -Match 'NB0009\s+Keep\s+Linked to Autopilot identity'

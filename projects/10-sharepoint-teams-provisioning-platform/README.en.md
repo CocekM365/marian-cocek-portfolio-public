@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-A request produces an ordered plan for site, team, libraries and sharing rules. The lab version shows validation, planning and the HTTP entry of an Azure Function. Running the steps is not part of the code.
+Architecture concept with reference code for SharePoint sites and Teams on request, built in PowerShell 7 with Pester and neutral test data. A request produces an ordered plan for site, team, libraries and sharing rules. The code shows validation, planning and the HTTP entry of an Azure Function. Running the steps is not part of the code.
 
 ## Flow
 
@@ -43,7 +41,7 @@ The plan uses an alias derived from project number and title (umlauts and specia
 ## Permissions and trade-offs
 
 - The function contains no secret and runs with a managed identity.
-- The permissions of that identity are the delicate part. A permission such as Group.ReadWrite.All would be broad. Sites.Selected limits SharePoint access to individual sites. The lab sets no permissions.
+- The permissions of that identity are the delicate part. A permission such as Group.ReadWrite.All would be broad. Sites.Selected limits SharePoint access to individual sites. The reference code sets no permissions.
 - The template decides the sharing. Without guests in the template the plan lets no request with guests through. The site may be stricter than the tenant and not more permissive.
 - Intake and execution separated: the answer stays fast, at the price of a queue and a worker.
 - At least two owners, so a site does not become orphaned when one leaves.
@@ -55,7 +53,7 @@ The plan uses an alias derived from project number and title (umlauts and specia
 ```powershell
 Import-Module ./code/Provisioning.psm1
 $request = [pscustomobject]@{
-    Template = 'project'; Title = 'Lab Project'; ProjectNumber = 'P-2026-014'
+    Template = 'project'; Title = 'Sample Project'; ProjectNumber = 'P-2026-014'
     Owners = @('owner1@contoso.com', 'owner2@contoso.com'); AllowGuests = $true; RequestedBy = 'requester@contoso.com'
 }
 Test-ProvisioningRequest -Request $request

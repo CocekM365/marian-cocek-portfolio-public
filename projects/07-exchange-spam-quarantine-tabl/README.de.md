@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Export- und Sperrlisten-Werkzeuge für Exchange Online mit Paging, Dry-Run und Schutz eigener Domänen.
+Die Export- und Diagnoseskripte für Spam und Quarantäne sind im Betrieb im Einsatz. Dieser Ordner zeigt die Export- und Sperrlisten-Werkzeuge für Exchange Online in generischer Form mit neutralen Testdaten, umgesetzt in PowerShell 7 mit Pester: Paging, Dry-Run und Schutz eigener Domänen.
 
 ## Export mit Fenstern und Seiten
 
@@ -49,7 +47,7 @@ Zielpfade werden vor dem Schreiben absolut aufgelöst, damit ein Lauf aus belieb
 
 ## Grenzen
 
-20 Pester-Tests mit ersetzten Abrufen unter PowerShell 7 auf Linux. Kein Lauf gegen Exchange Online. `-Apply` wurde nicht gegen einen Tenant geprüft. Die Diagnose ausgehender Blocks ist im Lab nicht enthalten.
+20 Pester-Tests mit ersetzten Abrufen unter PowerShell 7 auf Linux. Kein Lauf gegen Exchange Online. `-Apply` wurde nicht gegen einen Tenant geprüft. Die Diagnose ausgehender Blocks ist in diesem Ordner nicht enthalten.
 
 ```powershell
 Import-Module ./code/ExchangeHygiene.psm1

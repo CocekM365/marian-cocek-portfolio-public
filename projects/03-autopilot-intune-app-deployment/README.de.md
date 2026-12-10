@@ -2,22 +2,11 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. Der Code ist für Windows PowerShell 5.1 geschrieben und mit PowerShell 7 unter Linux getestet.
+Neue Notebooks werden im Betrieb hybrid über Windows Autopilot bereitgestellt, danach setzt eine Win32-App den Gerätenamen. Dieser Ordner enthält die anonymisierte Logik dafür mit neutralen Testdaten: die Zuordnung per CSV, die Umbenennung mit Erkennungsmarker und einen Bereinigungsplan, der nur rechnet. Der Code ist für Windows PowerShell 5.1 geschrieben. Die Tests in diesem Repository laufen unter PowerShell 7 auf Linux.
 
-## Kurzbeschreibung
+Wie die laufenden Nummern entstehen, beschreibt [Projekt 21](../21-autopilot-sequential-device-naming/README.de.md).
 
-Wie die laufenden Nummern entstehen, beschreibt [Projekt 21 (Teil 1)](../21-autopilot-sequential-device-naming/README.de.md).
-
-Hybrid-Bereitstellung von Notebooks mit einer Rename-App als Win32-App. Eine CSV ordnet Seriennummern Zielnamen zu. Der Erkennungsmarker entsteht erst nach erfolgreicher Umbenennung. Die Bereinigung alter Geräteobjekte rechnet einen Plan im Dry-Run und lässt Autopilot-Identitäten und Testgeräte stehen.
-
-## Umfang und Grenzen
-
-- Im Repository: Nummerierung und CSV-Export, Zielnamen-Lookup, Rename-Einstieg mit Marker, Bereinigungsplan, Offline-Demo.
-- Nicht im Repository: Paketbau für die Win32-App, Intune-Zuweisungen, Autopilot-Profile und Hybrid-Join. Diese Teile sind im Diagramm beschrieben und nicht als Code vorhanden.
-- Der automatisierte End-to-End-Test in einer virtuellen Maschine mit Intune ist geplant und noch nicht umgesetzt.
-- Der Bereinigungsplan berechnet nur. Ein Pfad, der Objekte tatsächlich löscht, gehört nicht zum Projekt.
-
-## Ansatz
+## Ablauf auf dem Gerät
 
 ```mermaid
 flowchart LR
@@ -56,45 +45,49 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Entscheidungen
+## Warum der Marker erst nach dem Erfolg entsteht
 
-- Marker nach Erfolg. Die Erkennungsregel prüft den Marker und nicht den Installationspfad. Ein alter Marker wird vor jedem neuen Lauf entfernt.
-- CSV mit BOM. Die Rename-App liest die Datei unter Windows PowerShell 5.1, das UTF-8 ohne BOM als ANSI liest. Der Skript-Quelltext bleibt reines ASCII.
-- Duplikate sind ein Fehler. Taucht eine Seriennummer im Mapping mehrfach auf, benennt die App nicht um.
-- Hybrid-Join als gewähltes Szenario. Für den Domänenbeitritt über das Autopilot-Profil gilt die Dokumentation von Microsoft, das Lab bildet nur die Benennung ab.
-- Im ESP blockiert nur, was nötig ist. Jede blockierende App verlängert die Einrichtung.
+Die Erkennungsregel in Intune prüft einen Marker und nicht den Installationspfad. Die App schreibt ihn erst, wenn die Umbenennung geklappt hat, und entfernt einen alten Marker vor jedem neuen Lauf. Solange der Name nicht stimmt, meldet Intune die App also nicht als installiert.
 
-### Erkennung nach der Installation und Installationsfehler
+Die Zuordnung liegt als CSV mit BOM vor, weil Windows PowerShell 5.1 eine UTF-8-Datei ohne BOM als ANSI liest. Der Quelltext des Skripts bleibt reines ASCII. Steht eine Seriennummer mehrfach im Mapping, benennt die App das Gerät nicht um, denn sie kann nicht entscheiden, welcher Name gilt.
 
-Zwei Fehlerbilder sehen ähnlich aus und haben verschiedene Ursachen. 0x87D1041C meldet Intune, wenn die Erkennungsregel nach der Installation nicht erfüllt ist. Marker, Pfad oder Versionsvergleich sind dann der erste Prüfpunkt. MSI 1603 ist ein allgemeiner Fehler des Installers. Die Ursache steht im MSI-Protokoll und nicht in der Erkennungsregel.
+Für den Domänenbeitritt über das Autopilot-Profil gilt die Dokumentation von Microsoft, dieser Ordner bildet nur die Benennung ab. In der Enrollment Status Page blockieren nur die Apps, die für den ersten Start nötig sind, weil jede blockierende App die Einrichtung verlängert.
 
-## Berechtigungen und Trade-offs
+## Zwei Fehlerbilder, die sich ähneln
 
-| Entscheidung | Grund | Preis |
+0x87D1041C meldet Intune, wenn die Erkennungsregel nach der Installation nicht erfüllt ist. Dann sind Marker, Pfad oder Versionsvergleich der erste Prüfpunkt. MSI 1603 ist dagegen ein allgemeiner Fehler des Installers, dessen Ursache im MSI-Protokoll steht und nicht in der Erkennungsregel.
+
+## Abwägungen
+
+| Entscheidung | Grund | Folge |
 |---|---|---|
 | Rename-App läuft im Gerätekontext | Das Umbenennen braucht lokale Rechte | Das Mapping liegt mit den Seriennummern auf dem Gerät und gehört in ein geschütztes Paket |
 | Mapping als CSV | Die App liest sie mit Bordmitteln | Kein Schema und keine Signatur, die Eindeutigkeit prüft der Code |
 | Bereinigung nur als Plan | Löschen lässt sich nicht zurückholen | Ein Mensch führt den Plan aus. Für Lese- und Löschzugriff auf Entra-Geräte wären getrennte Berechtigungen nötig |
 | Autopilot-Identität nie im Plan | Das Entfernen würde die Neuregistrierung erzwingen | Verwaiste Objekte mit Verknüpfung bleiben stehen, bis jemand sie bewertet |
 
-## Offline-Demo
+## Was dieser Ordner enthält
 
-`pwsh -NoProfile -File ./code/examples/Invoke-OfflineDemo.ps1` zeigt Mapping, Umbenennung mit Ersatzaktion und den Bereinigungsplan. Nichts wird umbenannt und kein Tenant kontaktiert.
+Im Repository liegen Nummerierung und CSV-Export, der Zielnamen-Lookup, der Rename-Einstieg mit Marker, der Bereinigungsplan und ein Beispiellauf. Paketbau der Win32-App, Intune-Zuweisungen, Autopilot-Profile und Hybrid-Join sind im Diagramm beschrieben und liegen nicht als Code vor. Der Bereinigungsplan rechnet nur, ein Pfad, der Objekte tatsächlich löscht, gehört nicht dazu.
+
+## Beispiellauf
+
+`pwsh -NoProfile -File ./code/examples/Invoke-SampleRun.ps1` zeigt Mapping, Umbenennung mit Ersatzaktion und den Bereinigungsplan. Nichts wird umbenannt und kein Tenant kontaktiert.
 
 ```text
-1. Mapping, device with group tag LabTest is left out
+1. Mapping, device with group tag SampleTag is left out
 
 SerialNumber ComputerName
 ------------ ------------
-LAB-SN-0001  NB0001
-LAB-SN-0003  NB0002
-LAB-SN-0004  NB0003
+SN-TEST-0001 NB0001
+SN-TEST-0003 NB0002
+SN-TEST-0004 NB0003
 
-2. Rename for serial LAB-SN-0004, rename action is a stand-in
-Status SUCCESS, DESKTOP-LAB01 to NB0003, marker present: True
+2. Rename for serial SN-TEST-0004, rename action is a stand-in
+Status SUCCESS, DESKTOP-TEST01 to NB0003, marker present: True
 
-3. Rename for serial LAB-SN-0002 (excluded device)
-Status FAILURE, marker present: False, message: Serial number not in mapping: LAB-SN-0002
+3. Rename for serial SN-TEST-0002 (excluded device)
+Status FAILURE, marker present: False, message: Serial number not in mapping: SN-TEST-0002
 
 4. Cleanup plan (dry run)
 
@@ -105,22 +98,22 @@ OLD-NB-07   Remove (dry run) No sign-in for 90 days or more
 NB0009      Keep             Linked to Autopilot identity
 ```
 
-## Testmatrix
+## Tests
 
 | Ebene | Wie geprüft | Stand |
 |---|---|---|
 | Nummerierung, BOM, Eindeutigkeit, Marker nur nach Erfolg, WhatIf, Schutz der Autopilot-Identität | Pester mit Ersatzaktionen | 15 Tests im Projekt |
-| Offline-Demo | Test vergleicht die Ausgabe mit der gespeicherten Datei | grün |
-| PowerShell 7 unter Linux | alle Tests | ja |
-| Windows PowerShell 5.1 | Code geschrieben dafür, nicht getestet | offen |
-| Intune, Autopilot, virtuelle Maschine | nicht getestet | offen, End-to-End-Test geplant |
+| Beispiellauf | Test vergleicht die Ausgabe mit der gespeicherten Datei | grün |
+| PowerShell 7 unter Linux | alle Tests | grün |
+| Windows PowerShell 5.1 | Zielplattform im Betrieb, hier nicht automatisiert getestet | im Betrieb |
+| Intune, Autopilot, virtuelle Maschine | im Betrieb, hier nicht automatisiert getestet | End-to-End-Test als nächster Schritt geplant |
 
 ## Ausführen
 
 ```powershell
 Import-Module ./code/AutopilotRename.psm1
-$devices = Get-Content ./code/examples/lab-devices.json -Raw | ConvertFrom-Json
-$map = New-RenameMapping -Devices $devices -NamePrefix 'NB' -StartNumber 1 -ExcludeGroupTag 'LabTest'
+$devices = Get-Content ./code/examples/sample-devices.json -Raw | ConvertFrom-Json
+$map = New-RenameMapping -Devices $devices -NamePrefix 'NB' -StartNumber 1 -ExcludeGroupTag 'SampleTag'
 $map | Format-Table
 Invoke-Pester ./code/tests -Output Detailed
 ```

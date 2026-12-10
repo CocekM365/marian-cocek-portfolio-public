@@ -1,10 +1,10 @@
 # MS-102: Microsoft 365 Administrator
 
-Lernpfad: Übergangsprüfung. Das technische Wissen bleibt relevant  
+Lernpfad: historische Prüfung, das technische Wissen bleibt relevant  
 Offizieller Lernleitfaden: [MS-102 Skills Measured](https://learn.microsoft.com/de-de/credentials/certifications/resources/study-guides/ms-102)  
 Prüfungsinformationen: [Prüfung MS-102](https://learn.microsoft.com/de-de/credentials/certifications/exams/ms-102)
 
-> Hinweis zur Einstellung: Die englische Microsoft-Prüfungsseite nennt den 30. November 2026, während der lokalisierte Lernleitfaden unterschiedliche Angaben zur Einstellung enthielt. Vor einer Buchung die aktuelle Prüfungsbuchungsseite und den lokalisierten Hinweis prüfen. Dieses Repository behält die technischen Themen nach Einstellung der Prüfung als Lernpfad zur Microsoft-365-Administration.
+> Hinweis zur Einstellung: Microsoft hat die Prüfung MS-102 am 30. November 2026 eingestellt. Dieses Repository behält die technischen Themen als Lernpfad zur Microsoft-365-Administration.
 
 Grundlage der Lernziele: Der hier geprüfte Microsoft-Learn-Leitfaden weist den Kompetenzstand vom 28. April 2026 aus.
 
@@ -40,7 +40,7 @@ Vor einer tenantweiten Änderung den Umfang, die erforderliche Rolle, betroffene
 
 Fehlerbehebung in Reihenfolge: feststellen, ob die Identität nur in der Cloud existiert oder synchronisiert wird, Quellobjekt und Synchronisierungsumfang prüfen, Connector-/Synchronisierungsstatus kontrollieren, Attributkonflikte und Anmeldeprotokolle untersuchen, vorgesehene Zugriffsrichtlinie validieren.
 
-Verwende nicht den WBS-Tenant, Beispielbenutzer oder importierte CSV-Datensätze aus dem Archiv erneut. Erstelle für Übungen neue synthetische Testdaten.
+Verwende den Kurs-Tenant, Beispielbenutzer oder importierte CSV-Datensätze aus dem Archiv nicht erneut. Erstelle für Übungen neue synthetische Testdaten.
 
 ## 3. Microsoft Defender XDR
 

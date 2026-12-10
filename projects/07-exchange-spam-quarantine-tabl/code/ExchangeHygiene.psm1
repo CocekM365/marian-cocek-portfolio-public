@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    ExchangeHygiene: lab version of spam/quarantine exports and Tenant Allow/Block List planning.
+    ExchangeHygiene: reference version of spam/quarantine exports and Tenant Allow/Block List planning.
 
       Resolve-ExportPath       absolute target folder, never relative to an unknown working directory
       Split-TimeWindow         splits a period into windows of at most N days (message trace limit)
@@ -136,7 +136,7 @@ function Get-BlockCandidate {
         Groups spam/phish rows by sender domain and proposes domain blocks (dry run).
     .PARAMETER PhishShareThreshold
         Share of phish verdicts from which a domain is rated HighPhish. The value is a policy
-        decision and must be set consciously, 0.8 is only the lab default.
+        decision and must be set consciously, 0.8 is only the sample default.
     #>
     [CmdletBinding()]
     param(
@@ -199,7 +199,7 @@ function Invoke-TablPlan {
         $message = $null
         if ($Apply -and $PSCmdlet.ShouldProcess($entry.Domain, 'Block sender domain')) {
             try {
-                & $Writer $entry.Domain ("Lab plan: $($entry.Reason)") ((Get-Date).AddDays($ExpirationDays)) | Out-Null
+                & $Writer $entry.Domain ("Planned: $($entry.Reason)") ((Get-Date).AddDays($ExpirationDays)) | Out-Null
                 $status = 'Applied'
             }
             catch {

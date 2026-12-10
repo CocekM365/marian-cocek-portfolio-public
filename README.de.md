@@ -8,15 +8,17 @@ Infrastructure & Security Engineer, Microsoft Endpoint Management, Microsoft Sec
 
 ## Über mich
 
-Ich arbeite an sicheren und wiederholbaren IT-Prozessen rund um Endgeräte, Microsoft 365 und PowerShell mit Microsoft Graph. Dieses Repository sammelt Lab-Projekte mit synthetischen Daten, Lernnotizen zum Studium und Notizen zu Microsoft-Zertifizierungen.
+Ich arbeite an der Architektur und Automatisierung von IT-Betriebs- und Sicherheitsprozessen für Windows-Endgeräte und Microsoft 365. Schwerpunkte sind Intune, Autopilot, Microsoft Entra ID, Microsoft Graph und PowerShell.
 
-Die Tests laufen offline mit ersetzten Transporten unter PowerShell 7 auf Linux. Ein Lauf gegen einen echten Tenant gehört nicht zu den Tests in diesem Repository. Der automatisierte End-to-End-Test für Windows Autopilot in einer virtuellen Maschine mit Intune ist geplant und noch nicht umgesetzt.
+Dieses Portfolio dokumentiert ausgewählte technische Lösungen und Architekturentscheidungen aus dem IT-Betrieb als anonymisierte Referenzimplementierungen. Die veröffentlichten Beispiele enthalten neutrale Testdaten. Produktive Tenant-Daten und interne Konfigurationen werden nicht veröffentlicht. Welchen Stand ein Projekt hat, steht jeweils am Anfang seiner Seite.
+
+Studium und Microsoft-Zertifizierungen haben eigene Bereiche und sind von den Projekten getrennt.
 
 ## Überblick
 
 ```mermaid
 flowchart LR
-  CORE["Gemeinsame Regeln<br/>synthetische Daten, injizierte Transporte<br/>nicht prüfbar zählt nie als OK<br/>Schreiben nur als Plan oder Dry-Run"]
+  CORE["Gemeinsame Regeln<br/>neutrale Testdaten, injizierte Transporte<br/>nicht prüfbar zählt nie als OK<br/>Schreiben nur als Plan oder Dry-Run"]
   SEC["Sicherheit prüfen"]
   P05["05 M365-Audit"]
   P06["06 Härtungsroadmap"]
@@ -24,8 +26,7 @@ flowchart LR
   END["Endgeräte"]
   P03["03 Autopilot"]
   P15["15 WDAC Audit-Modus"]
-  P21["21 Autopilot-Namen (Teil 1)"]
-  P22["22 TeamViewer-Update (CVE)"]
+  P21["21 Autopilot-Namen, zentrale Referenz"]
   P17["17 App-Inventar"]
   P04["04 Apple nach Intune"]
   P01["01 Support-Kern"]
@@ -49,7 +50,6 @@ flowchart LR
   END --> P15
   END --> P17
   END --> P21
-  END --> P22
   END --> P04
   END --> P01
   AUT --> P02
@@ -70,52 +70,38 @@ flowchart LR
   class P05,P16,P03,P15,P02,P21 green;
   class AUT,P14 amber;
   class COL,P07,P10,P11,P12,P13 red;
-  class END,P17,P04,P01,P22 violet;
+  class END,P17,P04,P01 violet;
   class CORE gray;
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Die drei wichtigsten Projekte
+## Schwerpunkte
 
-### 1. M365-Security-Audit, rein lesend
+### Zentrale Referenz: eindeutige, aufsteigende Gerätenamen mit Autopilot
 
-[projects/05-m365-security-governance-audits](projects/05-m365-security-governance-audits/README.de.md)
+[Projekt 21](projects/21-autopilot-sequential-device-naming/README.de.md)
 
-Bewertungsmodul für einen lesenden Microsoft-365-Audit. Jeder Prüfpunkt endet als OK, Befund oder nicht prüfbar, und der Laufstatus steht getrennt davon. Ein Beispielbericht mit synthetischen Daten zeigt alle drei Ergebnisse nebeneinander. Umgesetzt sind SPF mit Lookup-Zählung nach RFC 7208, DMARC, DKIM und eine Conditional-Access-Baseline. Defender, SharePoint und Purview stehen nur im Entwurf.
-
-Umfang und Grenzen: Bei DMARC prüft der Code Policy und rua, aber nicht sp, pct, adkim und aspf. Bei Conditional Access sind Administratorrollen, Gäste und Service Principals nicht getrennt bewertet. Das Void-Lookup-Limit von SPF fehlt. Der Lesezugriff ist durch einen AST-Test auf bekannte Schreibmuster abgesichert, eine Garantie bietet das nicht.
-
-Ausprobieren: `pwsh -NoProfile -File projects/05-m365-security-governance-audits/code/examples/Invoke-SampleAudit.ps1`
-
-### 2. Windows Autopilot mit Intune-App-Bereitstellung
-
-[projects/03-autopilot-intune-app-deployment](projects/03-autopilot-intune-app-deployment/README.de.md)
-
-Hybrid-Bereitstellung mit einer Rename-App als Win32-App. Der Erkennungsmarker entsteht erst nach erfolgreicher Umbenennung, ein alter Marker wird vorher entfernt. Eine Offline-Demo zeigt die Nummerierung mit einem ausgesparten Testgerät, die Umbenennung mit Ersatzaktion und einen Bereinigungsplan, der ein mit der Autopilot-Identität verknüpftes Gerät behält. Die Seite trennt den Erkennungsfehler 0x87D1041C vom MSI-Fehler 1603.
-
-Umfang und Grenzen: Paketbau, Zuweisungen, Profile und Hybrid-Join sind beschrieben und nicht als Code vorhanden. Der Code ist für Windows PowerShell 5.1 geschrieben und mit PowerShell 7 getestet. Der automatisierte End-to-End-Test in einer virtuellen Maschine mit Intune ist geplant und noch nicht umgesetzt.
-
-Ausprobieren: `pwsh -NoProfile -File projects/03-autopilot-intune-app-deployment/code/examples/Invoke-OfflineDemo.ps1`
-
-### 3. DevSecOps-CI für PowerShell
-
-[projects/02-powershell-modules-devsecops-ci](projects/02-powershell-modules-devsecops-ci/README.de.md)
-
-Die Pipeline prüft PowerShell-Skripte vor der Freigabe. Ein statisches Gate beanstandet erkannte schreibende Graph-Aufrufe, solange ein Skript nicht einzeln freigegeben ist. Das Freigabeartefakt entsteht nur bei grünem Gate. Zwei Beispiele liegen bei, ein grünes mit lesendem und ein rotes mit schreibendem Aufruf. Der Workflow lädt Testergebnis und Diagnose als Artefakt hoch.
-
-Umfang und Grenzen: Das Gate ist eine Schranke gegen bekannte Muster und keine Laufzeitkontrolle. Direkte REST-Aufrufe ohne Graph-Modul und Reflection erkennt es nicht. Die Allowlist bindet an den Pfad, nicht an den Inhalt.
-
-Ausprobieren: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/Invoke-CiGate.ps1 -SourcePath projects/02-powershell-modules-devsecops-ci/code/examples/scripts-red -OutputPath out/red`
-
-### Neu: Eindeutige, aufsteigende Gerätenamen mit Autopilot (Teil 1)
-
-[projects/21-autopilot-sequential-device-naming](projects/21-autopilot-sequential-device-naming/README.de.md)
-
-Die Lösung läuft produktiv. Neue Geräte sollen über Autopilot hybrid eingerichtet werden und eine eindeutige, aufsteigende Inventarnummer bekommen. Beim Microsoft Entra Join kann Autopilot den Namen über %SERIAL% oder %RAND:x% bilden. Im Hybrid-Join ist die Vorlage ausgegraut, das Domain-Join-Profil vergibt nur Präfix plus Zufallszeichen. Ich habe die Vergabe deshalb außerhalb von Autopilot entworfen: CSV, lesender Abgleich mit Entra ID und Intune über Graph, Nummer nach der höchsten belegten, Lücken bleiben bewusst leer. In der Vorabbereitstellung (White Glove) wird der Domänenbeitritt mit dem Zufallsnamen aus dem Domain-Join-Profil abgeschlossen. Danach benennt eine Win32-App das Gerät um und startet es neu.
+Neue Geräte werden hybrid über Windows Autopilot eingerichtet und sollen eine eindeutige, aufsteigende Inventarnummer im Namen tragen. Im Hybrid-Join vergibt das Domain-Join-Profil nur ein Präfix mit Zufallszeichen, %SERIAL% steht dort nicht zur Verfügung. Ich habe die Vergabe deshalb außerhalb von Autopilot entworfen: eine CSV, ein lesender Abgleich mit Entra ID und Intune über Microsoft Graph und die nächste Nummer nach der höchsten belegten, ohne Lücken zu füllen. Nach dem Hybrid-Join setzt eine Win32-App den Namen und startet das Gerät neu. Die Namensvergabe ist im Betrieb im Einsatz, das Repository zeigt die anonymisierte Logik mit neutralen Testdaten.
 
 ![Gesamtüberblick: CSV, Graph, Entra ID, Intune und Win32-App bis zum benannten Gerät](projects/21-autopilot-sequential-device-naming/images/autopilot-architecture-overview.png)
 
-Das Repository zeigt die Namenslogik mit neutralen Testdaten, weil Firmendaten nicht öffentlich gehören. Paketbau, Upload und Hybrid-Join sind beschrieben und stehen nicht als Code in diesem Ordner. Teil 2 ist eine CI/CD-Pipeline mit Test-VM und Snapshot-Reset, geplant und noch nicht gebaut. Die Rename-App selbst steht in [Projekt 03](projects/03-autopilot-intune-app-deployment/README.de.md).
+### Autopilot und Intune-App-Bereitstellung
+
+[Projekt 03](projects/03-autopilot-intune-app-deployment/README.de.md) beschreibt die Rename-App dazu. Ihr Erkennungsmarker entsteht erst nach erfolgreicher Umbenennung, und ein Bereinigungsplan rechnet alte Geräteobjekte im Dry-Run, ohne Autopilot-Identitäten anzufassen.
+
+Beispiellauf: `pwsh -NoProfile -File projects/03-autopilot-intune-app-deployment/code/examples/Invoke-SampleRun.ps1`
+
+### M365-Security-Audit, rein lesend
+
+[Projekt 05](projects/05-m365-security-governance-audits/README.de.md) bewertet Mail-Authentifizierung und eine Conditional-Access-Baseline. Jeder Prüfpunkt endet als OK, Befund oder nicht prüfbar, und eine fehlgeschlagene Abfrage wird nie zu OK. SPF wird nach RFC 7208 mit rekursiver Lookup-Zählung geprüft.
+
+Beispiellauf: `pwsh -NoProfile -File projects/05-m365-security-governance-audits/code/examples/Invoke-SampleAudit.ps1`
+
+### DevSecOps-CI für PowerShell
+
+[Projekt 02](projects/02-powershell-modules-devsecops-ci/README.de.md) zeigt ein Release-Gate, das schreibende Graph-Aufrufe im Syntaxbaum erkennt und ein Skript erst nach einzelner Freigabe durchlässt. Das Freigabeartefakt entsteht nur bei grünem Gate.
+
+Beispiellauf: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/code/Invoke-CiGate.ps1 -SourcePath projects/02-powershell-modules-devsecops-ci/code/examples/scripts-red -OutputPath out/red`
 
 ### WDAC im Audit-Modus und Windows Hello for Business
 
@@ -123,32 +109,30 @@ Das Repository zeigt die Namenslogik mit neutralen Testdaten, weil Firmendaten n
 
 ## Alle Projekte
 
-| Nr. | Projekt | Schwerpunkt |
-|---|---|---|
-| 01 | [PowerShell-Kern für ein Support-Werkzeug](projects/01-it-support-desktop-app/README.de.md) | exakte Zuordnung, verifizierte Änderungen, Runspaces |
-| 02 | [DevSecOps-CI für PowerShell-Skripte](projects/02-powershell-modules-devsecops-ci/README.de.md) | Secret-Scan, AST-Gate für Graph-Schreibaufrufe, Release-Gate, grünes und rotes Beispiel |
-| 03 | [Windows Autopilot und Intune-App-Bereitstellung](projects/03-autopilot-intune-app-deployment/README.de.md) | Rename-App, CSV mit BOM, Marker nach Erfolg, Bereinigungsplan im Dry-Run |
-| 04 | [Apple-Geräte nach Intune migrieren](projects/04-apple-devices-to-intune/README.de.md) | Abnahme je Stufe, ADE-Sync mit Nachlesen |
-| 05 | [M365-Security-Audit, rein lesend](projects/05-m365-security-governance-audits/README.de.md) | SPF, DMARC, DKIM getrennt, Conditional-Access-Baseline, Beispielbericht |
-| 06 | [Härtungsroadmap für Microsoft 365 E3](projects/06-m365-e3-hardening-roadmap/README.de.md) | Lizenzmatrix als Arbeitsgrundlage, Roadmap-Prüfung |
-| 07 | [Exchange: Spam, Quarantäne und Absenderlisten](projects/07-exchange-spam-quarantine-tabl/README.de.md) | Export mit Fenstern und Paging, TABL-Plan mit Dry-Run |
-| 10 | [SharePoint-Sites und Teams per Antrag](projects/10-sharepoint-teams-provisioning-platform/README.de.md) | Validierung, Plan, Azure-Function-Einstieg |
-| 11 | [SharePoint-Listenabgleich und Transferbibliothek](projects/11-sharepoint-intranet-transfer-list-sync/README.de.md) | Abgleich mit Schutz vor Massenlöschung |
-| 12 | [Dokumentbibliotheken und Freigabeprozess](projects/12-document-libraries-approval-process/README.de.md) | Zustandsmaschine mit Vier-Augen-Prinzip |
-| 13 | [Hybrid Identity und Exchange](projects/13-hybrid-identity-exchange-migration/README.de.md) | SCP-Prüfung, Batch-Planung, Automapping |
-| 14 | [PowerShell-Bausteine für Betriebsskripte](projects/14-operational-powershell-automation/README.de.md) | Retry, sicheres Ersetzen von Dateien, CSV für Excel |
-| 15 | [WDAC im Audit-Modus](projects/15-wdac-audit-mode-codeintegrity/README.de.md) | CodeIntegrity-Ereignisse auswerten, Upload per Graph mit Sites.Selected |
-| 16 | [Windows Hello for Business mit Cloud Kerberos Trust](projects/16-whfb-cloud-kerberos-trust/README.de.md) | Bereitschaftsprüfung für Geräte und Mandant |
-| 17 | [Anwendungsinventar und Update-Erkennung](projects/17-app-inventory-update-detection/README.de.md) | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
-| 19 | [Studienarbeit: Skriptablage nach Git und CI/CD](projects/19-thesis-script-share-to-git-devops/README.de.md) | Methodenbeschreibung, Skriptinventar |
-| 21 | [Windows Autopilot: eindeutige, aufsteigende Gerätenamen (Teil 1)](projects/21-autopilot-sequential-device-naming/README.de.md) | im Einsatz, Abgleich CSV, Entra ID und Intune per Graph, Nummer nach der höchsten belegten ohne Lücken zu füllen, Win32-App nach Hybrid-Join |
-| 22 | [TeamViewer Host per Intune auf 15.84.7 aktualisieren (CVE-2026-125690)](projects/22-teamviewer-cve-intune-update/README.de.md) | Entwurf, Win32-App mit Update-Skript, Detection- und Requirement-Skript, Pilot vor Rollout |
+| Nr. | Projekt | Einordnung | Schwerpunkt |
+|---|---|---|---|
+| 21 | [Windows Autopilot: eindeutige, aufsteigende Gerätenamen (Teil 1)](projects/21-autopilot-sequential-device-naming/README.de.md) | im Betrieb, anonymisierte Logik | Abgleich CSV, Entra ID und Intune per Graph, Nummer nach der höchsten belegten ohne Lücken zu füllen, Win32-App nach Hybrid-Join |
+| 01 | [PowerShell-Kern für ein Support-Werkzeug](projects/01-it-support-desktop-app/README.de.md) | im Betrieb, generische Fassung | exakte Zuordnung, verifizierte Änderungen, Runspaces |
+| 02 | [DevSecOps-CI für PowerShell-Skripte](projects/02-powershell-modules-devsecops-ci/README.de.md) | im Betrieb, Referenzimplementierung | Secret-Scan, AST-Gate für Graph-Schreibaufrufe, Release-Gate, grünes und rotes Beispiel |
+| 03 | [Windows Autopilot und Intune-App-Bereitstellung](projects/03-autopilot-intune-app-deployment/README.de.md) | im Betrieb, anonymisierte Logik | Rename-App, CSV mit BOM, Marker nach Erfolg, Bereinigungsplan im Dry-Run |
+| 04 | [Apple-Geräte nach Intune migrieren](projects/04-apple-devices-to-intune/README.de.md) | im Betrieb für neue Geräte, Referenzimplementierung | Abnahme je Stufe, ADE-Sync mit Nachlesen |
+| 05 | [M365-Security-Audit, rein lesend](projects/05-m365-security-governance-audits/README.de.md) | Referenzimplementierung | SPF, DMARC, DKIM getrennt, Conditional-Access-Baseline, Beispielbericht |
+| 06 | [Härtungsroadmap für Microsoft 365 E3](projects/06-m365-e3-hardening-roadmap/README.de.md) | Referenzimplementierung | Lizenzmatrix als Arbeitsgrundlage, Roadmap-Prüfung |
+| 07 | [Exchange: Spam, Quarantäne und Absenderlisten](projects/07-exchange-spam-quarantine-tabl/README.de.md) | im Betrieb, generische Fassung | Export mit Fenstern und Paging, TABL-Plan mit Dry-Run |
+| 10 | [SharePoint-Sites und Teams per Antrag](projects/10-sharepoint-teams-provisioning-platform/README.de.md) | Architekturkonzept mit Referenzcode | Validierung, Plan, Azure-Function-Einstieg |
+| 11 | [SharePoint-Listenabgleich und Transferbibliothek](projects/11-sharepoint-intranet-transfer-list-sync/README.de.md) | Referenzimplementierung | Abgleich mit Schutz vor Massenlöschung |
+| 12 | [Dokumentbibliotheken und Freigabeprozess](projects/12-document-libraries-approval-process/README.de.md) | Referenzimplementierung | Zustandsmaschine mit Vier-Augen-Prinzip |
+| 13 | [Hybrid Identity und Exchange](projects/13-hybrid-identity-exchange-migration/README.de.md) | Referenzimplementierung | SCP-Prüfung, Batch-Planung, Automapping |
+| 14 | [PowerShell-Bausteine für Betriebsskripte](projects/14-operational-powershell-automation/README.de.md) | generische Bausteine | Retry, sicheres Ersetzen von Dateien, CSV für Excel |
+| 15 | [WDAC im Audit-Modus](projects/15-wdac-audit-mode-codeintegrity/README.de.md) | Referenzimplementierung | CodeIntegrity-Ereignisse auswerten, Upload per Graph mit Sites.Selected |
+| 16 | [Windows Hello for Business mit Cloud Kerberos Trust](projects/16-whfb-cloud-kerberos-trust/README.de.md) | technische Bereitschaftsprüfung | Bereitschaftsprüfung für Geräte und Mandant |
+| 17 | [Anwendungsinventar und Update-Erkennung](projects/17-app-inventory-update-detection/README.de.md) | Referenzimplementierung | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
+| 19 | [Studienarbeit: Skriptablage nach Git und CI/CD](projects/19-thesis-script-share-to-git-devops/README.de.md) | Studienprojekt | Methodenbeschreibung, Skriptinventar |
 
-## Weitere Bereiche
+## Studium und Zertifizierungen
 
-- [Projekte](projects/README.de.md), Übersicht mit Hinweisen zum Ausführen
 - [Studium Cybersecurity](studium-cybersecurity/README.de.md), Lernnotizen zu Studienmodulen
-- [Microsoft Learn](microsoft-learn/README.de.md), Roadmaps und Labs zu Zertifizierungen
+- [Microsoft Learn](microsoft-learn/README.de.md), Roadmaps und Übungen zu Microsoft-Zertifizierungen
 
 ## Tests ausführen
 
@@ -159,11 +143,11 @@ pwsh -NoProfile -File tools/Invoke-PortfolioTests.ps1
 pwsh -NoProfile -File tools/Test-PortfolioHygiene.ps1
 ```
 
-Der erste Aufruf führt alle Pester-Tests und PSScriptAnalyzer aus, aktuell 287 Tests in den Projekten. Der zweite durchsucht das Repository nach Daten, die nicht veröffentlicht werden sollen, etwa GUIDs, Mail-Adressen, UNC-Pfaden und fremden Domains. Der GitHub-Actions-Workflow führt beides aus.
+Der erste Aufruf führt alle Pester-Tests und PSScriptAnalyzer aus. Die Tests prüfen die veröffentlichte Logik unter PowerShell 7 mit neutralen Testdaten und ersetzten Schnittstellen. Sie sind kein Nachweis für einen Lauf gegen einen produktiven Microsoft-365-Tenant. Der zweite Aufruf durchsucht das Repository nach Daten, die nicht veröffentlicht werden sollen, etwa GUIDs, Mail-Adressen, UNC-Pfaden und fremden Domains. Der GitHub-Actions-Workflow führt beides aus.
 
 ## Regeln für öffentliche Inhalte
 
-Dieses Repository enthält eigene Lernnotizen und Lab-Code mit erfundenen Daten. Nicht veröffentlicht werden Zugangsdaten, personenbezogene Daten, Tenant-Exporte, lizenzierte Schulungsunterlagen, Originalprüfungsfragen und Lösungsschlüssel. Namen, Domains und Kennungen in den Beispielen sind erfunden.
+Dieses Repository enthält eigene Umsetzungen und Lernnotizen mit erfundenen Beispieldaten. Nicht veröffentlicht werden Zugangsdaten, personenbezogene Daten, Tenant-Exporte, interne Konfigurationen, lizenzierte Schulungsunterlagen, Originalprüfungsfragen und Lösungsschlüssel. Namen, Domains und Kennungen in den Beispielen sind erfunden.
 
 ## Kontakt
 

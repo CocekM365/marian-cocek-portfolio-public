@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    WdacAudit: lab version of an evaluation for App Control (WDAC) running in audit mode.
+    WdacAudit: reference version of an evaluation for App Control (WDAC) running in audit mode.
 
     Decisions:
       - events are parsed from their XML, a missing field stays $null instead of becoming an empty string
@@ -280,7 +280,7 @@ function Invoke-GraphUpload {
         return [pscustomobject]@{ Result = 'Cancelled'; HttpStatus = $null; Message = 'WhatIf' }
     }
     if ($Request.Mode -ne 'SimplePut') {
-        return [pscustomobject]@{ Result = 'NotSupported'; HttpStatus = $null; Message = 'Upload sessions are not part of this lab module' }
+        return [pscustomobject]@{ Result = 'NotSupported'; HttpStatus = $null; Message = 'Upload sessions are not part of this module' }
     }
     try {
         $status = & $Transport $Request.Method $Request.Uri $Content

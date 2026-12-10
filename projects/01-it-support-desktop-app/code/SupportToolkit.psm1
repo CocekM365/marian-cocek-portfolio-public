@@ -1,6 +1,6 @@
 #requires -Version 5.1
 <#
-    SupportToolkit: lab version of the core patterns of a PowerShell/WPF support desktop app.
+    SupportToolkit: reference version of the core patterns of a PowerShell/WPF support desktop app.
 
     Generalised for the portfolio: no tenant, no connection code, no UI. The functions show the
     patterns the real tool is built on:

@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    ScriptInventory - lab version of the first step when moving a script share to Git:
+    ScriptInventory - reference version of the first step when moving a script share to Git:
     an inventory that says, per script, what has to happen before it can be migrated.
 
     Per file: relative path, size, SHA256, last write, parse errors (AST), deprecated modules,

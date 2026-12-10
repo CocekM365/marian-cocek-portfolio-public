@@ -2,7 +2,7 @@ BeforeAll {
     Get-Module WdacAudit | Remove-Module -Force
     $script:module = Import-Module (Join-Path $PSScriptRoot '..' 'WdacAudit.psm1') -Force -PassThru
 
-    function global:New-LabEventXml {
+    function global:New-SampleEventXml {
         param(
             [int]$Id, [string]$Device = 'PC-EXAMPLE01', [string]$Activity = 'act-0001',
             [hashtable]$Data = @{}, [string]$Time = '2026-11-20T08:15:00.000Z'
@@ -13,38 +13,38 @@ BeforeAll {
 }
 
 AfterAll {
-    Remove-Item function:global:New-LabEventXml -ErrorAction SilentlyContinue
+    Remove-Item function:global:New-SampleEventXml -ErrorAction SilentlyContinue
     $script:module | Remove-Module -Force
 }
 
 Describe 'ConvertFrom-CodeIntegrityEvent' {
     It 'reads a 3076 audit event and keeps audit and enforced apart' {
-        $e = New-LabEventXml -Id 3076 -Data @{ 'File Name' = '\Device\HarddiskVolume3\Lab\tool.exe'; 'PolicyName' = 'LabPolicy'; 'ProductName' = 'Lab Tool'; 'SHA256 Hash' = 'AA11' } | ConvertFrom-CodeIntegrityEvent
+        $e = New-SampleEventXml -Id 3076 -Data @{ 'File Name' = '\Device\HarddiskVolume3\Sample\tool.exe'; 'PolicyName' = 'SamplePolicy'; 'ProductName' = 'Sample Tool'; 'SHA256 Hash' = 'AA11' } | ConvertFrom-CodeIntegrityEvent
         $e.Kind | Should -Be 'Block'
         $e.Mode | Should -Be 'Audit'
         $e.Device | Should -Be 'PC-EXAMPLE01'
         $e.Time.Kind | Should -Be 'Utc'
-        (New-LabEventXml -Id 3077 | ConvertFrom-CodeIntegrityEvent).Mode | Should -Be 'Enforced'
+        (New-SampleEventXml -Id 3077 | ConvertFrom-CodeIntegrityEvent).Mode | Should -Be 'Enforced'
     }
 
     It 'leaves a missing field at null instead of an empty string' {
-        $e = New-LabEventXml -Id 3076 -Data @{ 'File Name' = 'a.dll' } | ConvertFrom-CodeIntegrityEvent
+        $e = New-SampleEventXml -Id 3076 -Data @{ 'File Name' = 'a.dll' } | ConvertFrom-CodeIntegrityEvent
         $e.ProductName | Should -BeNullOrEmpty
         $null -eq $e.ProductName | Should -BeTrue
         $null -eq $e.UserWriteable | Should -BeTrue
     }
 
     It 'reads the user-writable flag as a boolean' {
-        (New-LabEventXml -Id 3076 -Data @{ UserWriteable = '1' } | ConvertFrom-CodeIntegrityEvent).UserWriteable | Should -BeTrue
-        (New-LabEventXml -Id 3076 -Data @{ UserWriteable = '0' } | ConvertFrom-CodeIntegrityEvent).UserWriteable | Should -BeFalse
+        (New-SampleEventXml -Id 3076 -Data @{ UserWriteable = '1' } | ConvertFrom-CodeIntegrityEvent).UserWriteable | Should -BeTrue
+        (New-SampleEventXml -Id 3076 -Data @{ UserWriteable = '0' } | ConvertFrom-CodeIntegrityEvent).UserWriteable | Should -BeFalse
     }
 
     It 'returns nothing for an event id it does not handle' {
-        @(New-LabEventXml -Id 3099 | ConvertFrom-CodeIntegrityEvent) | Should -HaveCount 0
+        @(New-SampleEventXml -Id 3099 | ConvertFrom-CodeIntegrityEvent) | Should -HaveCount 0
     }
 
     It 'reads the signer fields of a 3089 event' {
-        $e = New-LabEventXml -Id 3089 -Data @{ PublisherName = 'Contoso Software' } | ConvertFrom-CodeIntegrityEvent
+        $e = New-SampleEventXml -Id 3089 -Data @{ PublisherName = 'Contoso Software' } | ConvertFrom-CodeIntegrityEvent
         $e.Kind | Should -Be 'Signature'
         $e.Publisher | Should -Be 'Contoso Software'
     }
@@ -55,10 +55,10 @@ Describe 'Join-SignerInfo and Group-AuditSoftware' {
         $a1 = 'act-0001'
         $a2 = 'act-0002'
         $script:events = @(
-            New-LabEventXml -Id 3076 -Activity $a1 -Data @{ 'File Name' = 'a.exe'; ProductName = 'Lab Tool' } | ConvertFrom-CodeIntegrityEvent
-            New-LabEventXml -Id 3089 -Activity $a1 -Data @{ PublisherName = 'Contoso Software' } | ConvertFrom-CodeIntegrityEvent
-            New-LabEventXml -Id 3076 -Activity $a2 -Device 'PC-EXAMPLE02' -Data @{ 'File Name' = 'b.dll'; ProductName = 'Lab Tool' } | ConvertFrom-CodeIntegrityEvent
-            New-LabEventXml -Id 3077 -Activity 'act-0003' -Device 'PC-EXAMPLE02' -Data @{ 'File Name' = 'c.exe' } | ConvertFrom-CodeIntegrityEvent
+            New-SampleEventXml -Id 3076 -Activity $a1 -Data @{ 'File Name' = 'a.exe'; ProductName = 'Sample Tool' } | ConvertFrom-CodeIntegrityEvent
+            New-SampleEventXml -Id 3089 -Activity $a1 -Data @{ PublisherName = 'Contoso Software' } | ConvertFrom-CodeIntegrityEvent
+            New-SampleEventXml -Id 3076 -Activity $a2 -Device 'PC-EXAMPLE02' -Data @{ 'File Name' = 'b.dll'; ProductName = 'Sample Tool' } | ConvertFrom-CodeIntegrityEvent
+            New-SampleEventXml -Id 3077 -Activity 'act-0003' -Device 'PC-EXAMPLE02' -Data @{ 'File Name' = 'c.exe' } | ConvertFrom-CodeIntegrityEvent
         )
         $script:joined = @(Join-SignerInfo -Events $events)
     }
@@ -75,7 +75,7 @@ Describe 'Join-SignerInfo and Group-AuditSoftware' {
     It 'keeps an unsigned file visible in the group Unknown' {
         $g = @(Group-AuditSoftware -Events $joined)
         ($g | Where-Object Software -EQ 'Unknown').Events | Should -Be 2
-        ($g | Where-Object Software -EQ 'Contoso Software|Lab Tool').Devices | Should -Be 1
+        ($g | Where-Object Software -EQ 'Contoso Software|Sample Tool').Devices | Should -Be 1
     }
 
     It 'counts enforced blocks separately from audit events' {
@@ -86,12 +86,12 @@ Describe 'Join-SignerInfo and Group-AuditSoftware' {
 
 Describe 'Get-AllowRuleSuggestion' {
     It 'proposes a publisher rule only for signed software outside user-writable folders' {
-        $s = [pscustomobject]@{ Software = 'Contoso Software|Lab Tool'; UserWriteable = 0 }
+        $s = [pscustomobject]@{ Software = 'Contoso Software|Sample Tool'; UserWriteable = 0 }
         ($s | Get-AllowRuleSuggestion).Rule | Should -Be 'PublisherRule'
     }
 
     It 'sends user-writable locations and unknown software to a person' {
-        $w = [pscustomobject]@{ Software = 'Contoso Software|Lab Tool'; UserWriteable = 2 }
+        $w = [pscustomobject]@{ Software = 'Contoso Software|Sample Tool'; UserWriteable = 2 }
         $u = [pscustomobject]@{ Software = 'Unknown'; UserWriteable = 0 }
         ($w | Get-AllowRuleSuggestion).Rule | Should -Be 'ManualReview'
         ($u | Get-AllowRuleSuggestion).Rule | Should -Be 'ManualReview'
@@ -100,14 +100,14 @@ Describe 'Get-AllowRuleSuggestion' {
 
 Describe 'Test-AuditCoverage' {
     It 'reports a silent device as NoData and not as clean' {
-        $ev = @(New-LabEventXml -Id 3076 -Device 'PC-EXAMPLE01' | ConvertFrom-CodeIntegrityEvent)
+        $ev = @(New-SampleEventXml -Id 3076 -Device 'PC-EXAMPLE01' | ConvertFrom-CodeIntegrityEvent)
         $r = @(Test-AuditCoverage -ExpectedDevices 'PC-EXAMPLE01', 'PC-EXAMPLE09' -Events $ev -Since ([datetime]'2026-11-01'))
         ($r | Where-Object Device -EQ 'PC-EXAMPLE01').Status | Should -Be 'Reported'
         ($r | Where-Object Device -EQ 'PC-EXAMPLE09').Status | Should -Be 'NoData'
     }
 
     It 'ignores events older than the window' {
-        $ev = @(New-LabEventXml -Id 3076 -Time '2026-01-01T00:00:00Z' | ConvertFrom-CodeIntegrityEvent)
+        $ev = @(New-SampleEventXml -Id 3076 -Time '2026-01-01T00:00:00Z' | ConvertFrom-CodeIntegrityEvent)
         (Test-AuditCoverage -ExpectedDevices 'PC-EXAMPLE01' -Events $ev -Since ([datetime]'2026-11-01')).Status | Should -Be 'NoData'
     }
 }
@@ -152,7 +152,7 @@ Describe 'Test-UploadPermission and New-SiteGrantRequest' {
     }
 
     It 'builds a write grant for one site and refuses a bigger role' {
-        $g = New-SiteGrantRequest -SiteId 'contoso.sharepoint.com,site-1,web-1' -AppId 'lab-app-id' -AppDisplayName 'Lab uploader'
+        $g = New-SiteGrantRequest -SiteId 'contoso.sharepoint.com,site-1,web-1' -AppId 'sample-app-id' -AppDisplayName 'Sample uploader'
         $g.Body.roles | Should -Be @('write')
         { New-SiteGrantRequest -SiteId 's' -AppId 'a' -AppDisplayName 'n' -Role 'owner' } | Should -Throw
     }

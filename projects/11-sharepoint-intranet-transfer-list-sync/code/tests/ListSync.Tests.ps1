@@ -2,14 +2,14 @@
     Get-Module ListSync | Remove-Module -Force
     $script:module = Import-Module (Join-Path $PSScriptRoot '..' 'ListSync.psm1') -Force -PassThru
     $script:source = @(
-        [pscustomobject]@{ Code = 'A01'; Title = 'Lab Unit Nord'; Manager = 'user01@contoso.com' }
-        [pscustomobject]@{ Code = 'A02'; Title = 'Lab Unit Süd'; Manager = 'user02@contoso.com' }
-        [pscustomobject]@{ Code = 'A04'; Title = 'Lab Unit Ost'; Manager = 'user04@contoso.com' }
+        [pscustomobject]@{ Code = 'A01'; Title = 'Sample Unit Nord'; Manager = 'user01@contoso.com' }
+        [pscustomobject]@{ Code = 'A02'; Title = 'Sample Unit Süd'; Manager = 'user02@contoso.com' }
+        [pscustomobject]@{ Code = 'A04'; Title = 'Sample Unit Ost'; Manager = 'user04@contoso.com' }
     )
     $script:target = @(
-        [pscustomobject]@{ Id = 1; Code = 'a01'; Title = 'Lab Unit Nord'; Manager = 'user01@contoso.com' }
-        [pscustomobject]@{ Id = 2; Code = 'A02'; Title = 'Lab Unit Sued'; Manager = 'user02@contoso.com' }
-        [pscustomobject]@{ Id = 3; Code = 'A03'; Title = 'Lab Unit West'; Manager = 'user03@contoso.com' }
+        [pscustomobject]@{ Id = 1; Code = 'a01'; Title = 'Sample Unit Nord'; Manager = 'user01@contoso.com' }
+        [pscustomobject]@{ Id = 2; Code = 'A02'; Title = 'Sample Unit Sued'; Manager = 'user02@contoso.com' }
+        [pscustomobject]@{ Id = 3; Code = 'A03'; Title = 'Sample Unit West'; Manager = 'user03@contoso.com' }
     )
 }
 
@@ -32,7 +32,7 @@ Describe 'Compare-ListItem' {
     }
 
     It 'blocks removal when source rows have no key instead of planning Remove' {
-        $broken = @($source[0], $source[1], [pscustomobject]@{ Code = ''; Title = 'Lab Unit West'; Manager = 'user03@contoso.com' })
+        $broken = @($source[0], $source[1], [pscustomobject]@{ Code = ''; Title = 'Sample Unit West'; Manager = 'user03@contoso.com' })
         $plan = @(Compare-ListItem -Source $broken -Target $target -Key 'Code' -Fields 'Title')
         @($plan | Where-Object Action -EQ 'Remove') | Should -HaveCount 0
         ($plan | Where-Object Key -EQ 'a03').Action | Should -Be 'Conflict'

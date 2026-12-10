@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Drei getestete Bausteine für kleine Automatisierungsskripte: Wiederholen, Dateien sicher ersetzen und CSV für deutsches Excel.
+Drei getestete Bausteine für kleine Betriebsskripte: Wiederholen, Dateien sicher ersetzen und CSV für deutsches Excel. Die Bausteine sind generisch gehalten, nutzen neutrale Testdaten und laufen unter PowerShell 7 mit Pester.
 
 ## Wiederholen mit Augenmaß
 
@@ -52,7 +50,7 @@ Geschrieben für Windows PowerShell 5.1 und PowerShell 7 (`#requires -Version 5.
 ```powershell
 Import-Module ./code/OpsToolkit.psm1
 $rows = Invoke-WithRetry -Heartbeat { param($a, $t) Write-Host "Attempt $a" } -ScriptBlock {
-    @([pscustomobject]@{ Name = 'Lab User'; Department = 'IT' })
+    @([pscustomobject]@{ Name = 'Sample User'; Department = 'IT' })
 }
 Export-ReportCsv -InputObject $rows -Path 'users.csv' -BaseDirectory (Join-Path $HOME 'reports')
 ```

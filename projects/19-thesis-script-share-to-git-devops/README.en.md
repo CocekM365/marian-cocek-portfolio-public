@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-Method description of a study paper on introducing Git and CI from the point of view of those involved, plus a lab tool for the first step of a migration, the inventory.
+Study project. This page describes the method of a study paper on introducing Git and CI from the point of view of IT professionals, plus a small tool for the first step of a migration, the inventory. The paper names no organisation, and the respondents stay anonymous. The tool runs under PowerShell 7 with Pester and neutral test data.
 
 A short version with the subject foundations, the method and the grade is in [Study paper on CI/CD in a DevSecOps context](../../studium-cybersecurity/1_Schluesselkompetenzen/Grundlagen_Wissenschaftlichen_Arbeitens/02_study_paper_cicd_devsecops.en.md).
 
@@ -41,13 +39,13 @@ Qualitative content analysis after Mayring (2022), interviewing and quality crit
 
 The full text, interview contents, transcripts, names, coding, appendices and working files remain unpublished. This page describes the procedure only and points to the short version.
 
-## Lab tool: the inventory
+## Tool: the inventory
 
-Before any discussion of tools a migration needs a list: what exists, what is duplicated, what is broken, what uses deprecated modules. `Get-ScriptInventory` returns per script path, size, SHA256, parse errors, deprecated modules, a hint for hard-coded secrets and whether a test sits next to it. `Get-InventorySummary` summarises status and duplicates by hash. 8 Pester tests with a synthetic script share under PowerShell 7 on Linux.
+Before any discussion of tools a migration needs a list: what exists, what is duplicated, what is broken, what uses deprecated modules. `Get-ScriptInventory` returns per script path, size, SHA256, parse errors, deprecated modules, a hint for hard-coded secrets and whether a test sits next to it. `Get-InventorySummary` summarises status and duplicates by hash. 8 Pester tests with a sample script share under PowerShell 7 on Linux.
 
 ```powershell
 Import-Module ./code/ScriptInventory.psm1
-$inv = Get-ScriptInventory -Path ./lab-share
+$inv = Get-ScriptInventory -Path ./sample-share
 $inv | Group-Object Status | Select-Object Name, Count
 Get-InventorySummary -Inventory $inv
 ```

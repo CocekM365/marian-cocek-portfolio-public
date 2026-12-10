@@ -94,7 +94,7 @@ Describe 'New-NumberingPlan' {
     }
 
     It 'ignores names outside the scheme and assigns a new number' {
-        $intune = @([pscustomobject]@{ SerialNumber = 'S1'; DeviceName = 'DESKTOP-LAB01' })
+        $intune = @([pscustomobject]@{ SerialNumber = 'S1'; DeviceName = 'DESKTOP-TEST01' })
         $plan = @(New-NumberingPlan -AutopilotDevice @(New-Ap 'S1') -IntuneDevice $intune -Prefix 'PC-')
         $plan[0].Action | Should -Be 'New'
     }
@@ -213,7 +213,7 @@ Describe 'Get-DeviceInventory' {
     }
 }
 
-Describe 'Offline demo' {
+Describe 'Sample run' {
     It 'matches the stored output' {
         $demo = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'examples') 'Invoke-NamingDemo.ps1'
         $expected = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'examples') 'expected-output.txt'

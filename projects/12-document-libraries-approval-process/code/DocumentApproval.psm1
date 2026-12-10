@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    DocumentApproval: lab version of an approval workflow for documents in a library.
+    DocumentApproval: reference version of an approval workflow for documents in a library.
 
     States:      Draft, InReview, Approved, Published
                  InReview can end in Rejected, which returns to Draft
@@ -9,7 +9,7 @@
       - required metadata must be filled before Submit
       - four-eyes principle: the approver is never the author or the last editor
       - Approve and Reject need an approver list (members of the approver group), the actor must be on it
-      - Publish creates a major version, every transition returns an audit entry. The lab code does
+      - Publish creates a major version, every transition returns an audit entry. The reference code does
         not store it: persisting the entry (e.g. in an audit list) is the caller's job.
 #>
 

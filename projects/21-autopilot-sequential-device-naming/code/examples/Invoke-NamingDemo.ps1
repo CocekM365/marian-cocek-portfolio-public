@@ -1,10 +1,10 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Offline demo with synthetic devices: numbering plan, CSV append and a Graph read that fails loudly.
+    Sample run with neutral test devices: numbering plan, CSV append and a Graph read that fails loudly.
 
 .DESCRIPTION
-    No tenant is contacted. The inventory comes from lab-inventory.json, the CSV is written to a
+    No tenant is contacted. The inventory comes from sample-inventory.json, the CSV is written to a
     temporary folder that is removed at the end.
 
 .EXAMPLE
@@ -18,7 +18,7 @@ Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'DeviceNaming.psm1')
 $work = Join-Path ([IO.Path]::GetTempPath()) ('naming-demo-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
 try {
-    $inventory = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'lab-inventory.json') -Raw | ConvertFrom-Json
+    $inventory = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'sample-inventory.json') -Raw | ConvertFrom-Json
     $csvPath = Join-Path $work 'rename-mapping.csv'
     $seed = @('SerialNumber,ComputerName') + @($inventory.csv | ForEach-Object { '{0},{1}' -f $_.SerialNumber, $_.ComputerName })
     [IO.File]::WriteAllLines($csvPath, $seed, (New-Object System.Text.UTF8Encoding($true)))

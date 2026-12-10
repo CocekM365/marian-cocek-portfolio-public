@@ -7,7 +7,7 @@ Dieser Bereich bündelt meine Lernpfade für Microsoft-Cloud-, Endgeräte- und h
 ## Lernpfade
 
 - [MD-102, Endpoint Administrator](MD-102_Endpoint_Administrator.de.md), primärer aktiver Zertifizierungspfad in dieser Roadmap
-- [MS-102, Microsoft 365 Administrator](MS-102_Microsoft_365_Administrator.de.md), Übergangspfad. Status und Prüfungsdatum vor der Buchung prüfen
+- [MS-102, Microsoft 365 Administrator](MS-102_Microsoft_365_Administrator.de.md), historische Prüfung, am 30. November 2026 eingestellt
 - [AZ-800, Windows Server Hybrid Core Infrastructure](AZ-800_Windows_Server_Hybrid_Core_Infrastructure.de.md), historische Prüfung, am 30. September 2026 eingestellt
 - [AZ-801, Windows Server Hybrid Advanced Services](AZ-801_Windows_Server_Hybrid_Advanced_Services.de.md), historische Prüfung, am 30. September 2026 eingestellt
 - [Integrierte Roadmap: Microsoft Cloud und hybride Infrastruktur](Roadmap_Microsoft_Cloud_und_Hybrid_Infrastruktur.de.md)
@@ -25,8 +25,8 @@ Dieser Bereich bündelt meine Lernpfade für Microsoft-Cloud-, Endgeräte- und h
 
 ## Status und Genauigkeit
 
-Prüfungsinhalte und Termine ändern sich. Vor einer Buchung immer den aktuellen Microsoft-Learn-Prüfungsleitfaden und die offizielle Prüfungsseite prüfen. AZ-800 und AZ-801 werden hier als technisches Wissensarchiv geführt, nicht als aktive Prüfungsziele.
+Prüfungsinhalte und Termine ändern sich. Vor einer Buchung immer den aktuellen Microsoft-Learn-Prüfungsleitfaden und die offizielle Prüfungsseite prüfen. MS-102, AZ-800 und AZ-801 werden hier als technisches Wissensarchiv geführt, nicht als aktive Prüfungsziele.
 
 ## Veröffentlichungsregeln
 
-Es werden nur eigene Notizen und selbst formulierte Lab-Zusammenfassungen veröffentlicht. Keine originalen Prüfungsfragen, Antwortschlüssel, lizenzierten Schulungsfolien, WBS-Branding, Beispiel-Tenant-Exporte oder persönlichen Daten hochladen.
+Veröffentlicht werden nur eigene Notizen und selbst formulierte Zusammenfassungen von Übungen. Originale Prüfungsfragen, Antwortschlüssel, lizenzierte Schulungsfolien, Branding von Schulungsanbietern, Beispiel-Tenant-Exporte und persönliche Daten gehören nicht in dieses Repository.

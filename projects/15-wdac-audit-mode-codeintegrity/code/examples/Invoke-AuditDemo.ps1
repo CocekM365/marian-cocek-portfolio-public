@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-    Offline demo with synthetic events: parse, join signers, group, suggest rules, check coverage.
+    Sample run with neutral test events: parse, join signers, group, suggest rules, check coverage.
 
 .DESCRIPTION
     No event log is read and nothing is uploaded. The events are generated XML strings, the
@@ -22,11 +22,11 @@ function New-DemoEvent {
 }
 
 $xml = @(
-    New-DemoEvent 3076 'PC-EXAMPLE01' 'act-0001' @{ 'File Name' = 'viewer.exe'; ProductName = 'Lab Viewer'; UserWriteable = '0' }
+    New-DemoEvent 3076 'PC-EXAMPLE01' 'act-0001' @{ 'File Name' = 'viewer.exe'; ProductName = 'Sample Viewer'; UserWriteable = '0' }
     New-DemoEvent 3089 'PC-EXAMPLE01' 'act-0001' @{ PublisherName = 'Contoso Software' }
-    New-DemoEvent 3076 'PC-EXAMPLE02' 'act-0002' @{ 'File Name' = 'viewer.dll'; ProductName = 'Lab Viewer'; UserWriteable = '0' }
+    New-DemoEvent 3076 'PC-EXAMPLE02' 'act-0002' @{ 'File Name' = 'viewer.dll'; ProductName = 'Sample Viewer'; UserWriteable = '0' }
     New-DemoEvent 3089 'PC-EXAMPLE02' 'act-0002' @{ PublisherName = 'Contoso Software' }
-    New-DemoEvent 3076 'PC-EXAMPLE02' 'act-0003' @{ 'File Name' = 'helper.exe'; ProductName = 'Lab Helper'; UserWriteable = '1' }
+    New-DemoEvent 3076 'PC-EXAMPLE02' 'act-0003' @{ 'File Name' = 'helper.exe'; ProductName = 'Sample Helper'; UserWriteable = '1' }
     New-DemoEvent 3089 'PC-EXAMPLE02' 'act-0003' @{ PublisherName = 'Fabrikam Tools' }
     New-DemoEvent 3076 'PC-EXAMPLE01' 'act-0004' @{ 'File Name' = 'unknown.exe' }
 )

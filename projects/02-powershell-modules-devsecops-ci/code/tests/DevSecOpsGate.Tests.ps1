@@ -13,7 +13,7 @@ AfterAll {
 Describe 'Find-SecretCandidate' {
     It 'flags a hard-coded password assignment' {
         $file = Join-Path $work 'bad.ps1'
-        Set-Content -LiteralPath $file -Value ('$adminPassword = ' + "'" + 'Lab-Only-1234' + "'")
+        Set-Content -LiteralPath $file -Value ('$adminPassword = ' + "'" + 'Sample-Only-1234' + "'")
         $hits = @(Find-SecretCandidate -Path $file)
         $hits.Rule | Should -Contain 'PasswordAssignment'
     }
@@ -39,7 +39,7 @@ Describe 'Find-SecretCandidate' {
     It 'scans YAML and config files in a folder' {
         $dir = Join-Path $work 'yaml-scan'
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
-        Set-Content -LiteralPath (Join-Path $dir 'pipeline.yaml') -Value ('  $clientSecret = ' + "'" + 'Lab-Only-9876' + "'")
+        Set-Content -LiteralPath (Join-Path $dir 'pipeline.yaml') -Value ('  $clientSecret = ' + "'" + 'Sample-Only-9876' + "'")
         Set-Content -LiteralPath (Join-Path $dir 'app.config') -Value ('AccountKey=' + ('A' * 24))
         $rules = @(Find-SecretCandidate -Path $dir).Rule
         $rules | Should -Contain 'PasswordAssignment'
@@ -52,7 +52,7 @@ Describe 'Find-GraphWriteCall' {
         $file = Join-Path $work 'graph.ps1'
         @(
             'Get-MgUser -All'
-            'New-MgGroup -DisplayName "Lab"'
+            'New-MgGroup -DisplayName "Sample"'
             'Invoke-MgGraphRequest -Method POST -Uri "/v1.0/groups"'
             'Invoke-MgGraphRequest -Method GET -Uri "/v1.0/users"'
             'Invoke-MgGraphRequest -Uri "/v1.0/users"'
@@ -122,9 +122,9 @@ Describe 'Test-ReleaseGate' {
     }
 
     It 'blocks every Graph write script while the allowlist is empty' {
-        $r = Test-ReleaseGate -PesterTotal 5 -GraphWriteScripts @('users/New-LabUser.ps1')
+        $r = Test-ReleaseGate -PesterTotal 5 -GraphWriteScripts @('users/New-SampleUser.ps1')
         $r.Approved | Should -BeFalse
-        $r.BlockedWriteScripts | Should -Be @('users/New-LabUser.ps1')
+        $r.BlockedWriteScripts | Should -Be @('users/New-SampleUser.ps1')
     }
 
     It 'releases exactly the reviewed path and nothing else' {
@@ -149,35 +149,35 @@ Describe 'Invoke-CiGate.ps1 (real entry point)' {
     It 'publishes CI-Diagnostics always and CI-Approved only when green' {
         $src = Join-Path $work 'src-green'
         New-Item -ItemType Directory -Path (Join-Path $src 'ManualReview') -Force | Out-Null
-        Set-Content -LiteralPath (Join-Path $src 'Get-Lab.ps1') -Value 'function Get-Lab { "ok" }'
+        Set-Content -LiteralPath (Join-Path $src 'Get-Sample.ps1') -Value 'function Get-Sample { "ok" }'
         Set-Content -LiteralPath (Join-Path $src 'ManualReview/Draft.ps1') -Value 'function Get-Draft { "draft" }'
-        Set-Content -LiteralPath (Join-Path $src 'Get-Lab.Tests.ps1') -Value @'
-Describe 'lab' { It 'works' { 1 | Should -Be 1 } }
+        Set-Content -LiteralPath (Join-Path $src 'Get-Sample.Tests.ps1') -Value @'
+Describe 'sample' { It 'works' { 1 | Should -Be 1 } }
 '@
         $out = Join-Path $work 'out-green'
         & pwsh -NoProfile -File (Join-Path $PSScriptRoot '..' 'Invoke-CiGate.ps1') -SourcePath $src -OutputPath $out | Out-Null
         $LASTEXITCODE | Should -Be 0
         Test-Path (Join-Path $out 'CI-Diagnostics/gate-result.json') | Should -BeTrue
-        Test-Path (Join-Path $out 'CI-Approved/Get-Lab.ps1') | Should -BeTrue
+        Test-Path (Join-Path $out 'CI-Approved/Get-Sample.ps1') | Should -BeTrue
         Test-Path (Join-Path $out 'CI-Approved/ManualReview') | Should -BeFalse
     }
 
     It 'copies module manifests (.psd1) to CI-Approved' {
         $src = Join-Path $work 'src-psd1'
         New-Item -ItemType Directory -Path $src -Force | Out-Null
-        Set-Content -LiteralPath (Join-Path $src 'LabModule.psm1') -Value 'function Get-LabValue { 1 }'
-        Set-Content -LiteralPath (Join-Path $src 'LabModule.psd1') -Value "@{ RootModule = 'LabModule.psm1'; ModuleVersion = '1.0.0' }"
-        Set-Content -LiteralPath (Join-Path $src 'LabModule.Tests.ps1') -Value "Describe 'm' { It 'y' { 1 | Should -Be 1 } }"
+        Set-Content -LiteralPath (Join-Path $src 'SampleModule.psm1') -Value 'function Get-SampleValue { 1 }'
+        Set-Content -LiteralPath (Join-Path $src 'SampleModule.psd1') -Value "@{ RootModule = 'SampleModule.psm1'; ModuleVersion = '1.0.0' }"
+        Set-Content -LiteralPath (Join-Path $src 'SampleModule.Tests.ps1') -Value "Describe 'm' { It 'y' { 1 | Should -Be 1 } }"
         $out = Join-Path $work 'out-psd1'
         & pwsh -NoProfile -File (Join-Path $PSScriptRoot '..' 'Invoke-CiGate.ps1') -SourcePath $src -OutputPath $out | Out-Null
         $LASTEXITCODE | Should -Be 0
-        Test-Path (Join-Path $out 'CI-Approved/LabModule.psd1') | Should -BeTrue
+        Test-Path (Join-Path $out 'CI-Approved/SampleModule.psd1') | Should -BeTrue
     }
 
     It 'removes an old CI-Approved folder when the new run is red' {
         $src = Join-Path $work 'src-stale'
         New-Item -ItemType Directory -Path $src -Force | Out-Null
-        Set-Content -LiteralPath (Join-Path $src 'Get-Lab.ps1') -Value 'function Get-Lab { "ok" }'
+        Set-Content -LiteralPath (Join-Path $src 'Get-Sample.ps1') -Value 'function Get-Sample { "ok" }'
         $out = Join-Path $work 'out-stale'
         New-Item -ItemType Directory -Path (Join-Path $out 'CI-Approved') -Force | Out-Null
         Set-Content -LiteralPath (Join-Path $out 'CI-Approved/Old.ps1') -Value '# approved in an earlier run'
@@ -189,7 +189,7 @@ Describe 'lab' { It 'works' { 1 | Should -Be 1 } }
     It 'writes a red gate-result.json when a gate step throws' {
         $src = Join-Path $work 'src-crash'
         New-Item -ItemType Directory -Path $src -Force | Out-Null
-        Set-Content -LiteralPath (Join-Path $src 'Get-Lab.ps1') -Value 'function Get-Lab { "ok" }'
+        Set-Content -LiteralPath (Join-Path $src 'Get-Sample.ps1') -Value 'function Get-Sample { "ok" }'
         $badAllowlist = Join-Path $work 'allowlist-broken.json'
         Set-Content -LiteralPath $badAllowlist -Value '{ not json'
         $out = Join-Path $work 'out-crash'
@@ -205,7 +205,7 @@ Describe 'lab' { It 'works' { 1 | Should -Be 1 } }
     It 'keeps CI-Approved empty when a Graph write script is not allowlisted' {
         $src = Join-Path $work 'src-red'
         New-Item -ItemType Directory -Path $src -Force | Out-Null
-        Set-Content -LiteralPath (Join-Path $src 'New-LabGroup.ps1') -Value 'New-MgGroup -DisplayName "Lab"'
+        Set-Content -LiteralPath (Join-Path $src 'New-SampleGroup.ps1') -Value 'New-MgGroup -DisplayName "Sample"'
         Set-Content -LiteralPath (Join-Path $src 'x.Tests.ps1') -Value "Describe 'x' { It 'y' { 1 | Should -Be 1 } }"
         $out = Join-Path $work 'out-red'
         & pwsh -NoProfile -File (Join-Path $PSScriptRoot '..' 'Invoke-CiGate.ps1') -SourcePath $src -OutputPath $out | Out-Null
@@ -226,7 +226,7 @@ Describe 'Examples shipped with the project' {
         $out = Join-Path $script:exampleOut 'green'
         & pwsh -NoProfile -File $script:gateScript -SourcePath (Join-Path $PSScriptRoot '..' 'examples' 'scripts-green') -OutputPath $out | Out-Null
         $LASTEXITCODE | Should -Be 0
-        Test-Path (Join-Path $out 'CI-Approved/Get-LabUserReport.ps1') | Should -BeTrue
+        Test-Path (Join-Path $out 'CI-Approved/Get-SampleUserReport.ps1') | Should -BeTrue
     }
 
     It 'blocks the red example and names the script' {
@@ -234,6 +234,6 @@ Describe 'Examples shipped with the project' {
         & pwsh -NoProfile -File $script:gateScript -SourcePath (Join-Path $PSScriptRoot '..' 'examples' 'scripts-red') -OutputPath $out | Out-Null
         $LASTEXITCODE | Should -Be 1
         Test-Path (Join-Path $out 'CI-Approved') | Should -BeFalse
-        (Get-Content (Join-Path $out 'CI-Diagnostics/gate-result.json') -Raw | ConvertFrom-Json).Reasons -join ' ' | Should -Match 'New-LabUser.ps1'
+        (Get-Content (Join-Path $out 'CI-Diagnostics/gate-result.json') -Raw | ConvertFrom-Json).Reasons -join ' ' | Should -Match 'New-SampleUser.ps1'
     }
 }

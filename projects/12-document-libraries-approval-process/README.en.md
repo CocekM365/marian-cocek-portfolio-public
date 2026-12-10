@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-A state machine for documents with required metadata, a four-eyes rule and an audit entry for every transition.
+Reference implementation of a state machine for document approvals with required metadata, a four-eyes rule and an audit entry for every transition, built in PowerShell 7 with Pester and neutral test data.
 
 ## States
 
@@ -52,7 +50,7 @@ The code decides transitions only. Who supplies the identity of the caller and s
 ```powershell
 Import-Module ./code/DocumentApproval.psm1
 $doc = [pscustomobject]@{
-    Id = 'DOC-001'; Title = 'Lab procedure'; DocumentType = 'Procedure'; Owner = 'owner@contoso.com'
+    Id = 'DOC-001'; Title = 'Sample procedure'; DocumentType = 'Procedure'; Owner = 'owner@contoso.com'
     ReviewDate = '2027-06-30'; Author = 'author@contoso.com'; LastEditor = 'author@contoso.com'
     State = 'Draft'; MajorVersion = 0; MinorVersion = 3
 }

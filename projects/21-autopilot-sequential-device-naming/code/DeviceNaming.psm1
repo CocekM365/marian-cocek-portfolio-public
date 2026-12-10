@@ -1,6 +1,6 @@
 #requires -Version 5.1
 <#
-    DeviceNaming: lab version of the numbering logic for sequential device names (PREFIX plus four digits).
+    DeviceNaming: reference version of the numbering logic for sequential device names (PREFIX plus four digits).
 
     Autopilot and Intune can set a prefix with a random suffix or the serial number, but no running
     inventory number. The number is worked out outside of Intune and written to a mapping CSV

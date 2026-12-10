@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    HardeningRoadmap: lab version of a roadmap check that keeps current state, target,
+    HardeningRoadmap: reference version of a roadmap check that keeps current state, target,
     licence, pilot and rollout apart.
 
     Stages, in order: Idea, Planned, Pilot, Audit, Enforced, Rollout

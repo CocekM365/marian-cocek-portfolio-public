@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    ListSync: lab version of a SharePoint list reconciliation and a transfer library clean-up.
+    ListSync: reference version of a SharePoint list reconciliation and a transfer library clean-up.
 
       Compare-ListItem              source vs. target by a key column: Add / Update / Remove / Unchanged / Conflict
       Invoke-ListSyncPlan           applies the plan, dry run by default, Remove only with -AllowRemove

@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-A reconciliation compares a leading list with a target list and applies changes only after review. In addition there is a clean-up plan for a transfer library with expiry dates.
+Reference implementation of a SharePoint list reconciliation and the clean-up of a transfer library, built in PowerShell 7 with Pester and neutral test data. The reconciliation compares a leading list with a target list and applies changes only after review. For the transfer library it produces a clean-up plan based on expiry dates.
 
 ## Reconciliation
 
@@ -49,12 +47,12 @@ The comparison runs over a key column, ignoring case. Multi-value fields are com
 
 ## Limits and run it
 
-14 Pester tests with synthetic lists under PowerShell 7 on Linux. No access to SharePoint.
+14 Pester tests with sample lists under PowerShell 7 on Linux. No access to SharePoint.
 
 ```powershell
 Import-Module ./code/ListSync.psm1
-$source = @([pscustomobject]@{ Code = 'A01'; Title = 'Lab Unit North'; Manager = 'user01@contoso.com' })
-$target = @([pscustomobject]@{ Id = 1; Code = 'a01'; Title = 'Lab Unit Nord'; Manager = 'user01@contoso.com' })
+$source = @([pscustomobject]@{ Code = 'A01'; Title = 'Sample Unit North'; Manager = 'user01@contoso.com' })
+$target = @([pscustomobject]@{ Id = 1; Code = 'a01'; Title = 'Sample Unit Nord'; Manager = 'user01@contoso.com' })
 $plan = Compare-ListItem -Source $source -Target $target -Key 'Code' -Fields 'Title', 'Manager'
 $plan | Format-Table Key, Action, Changes
 ```

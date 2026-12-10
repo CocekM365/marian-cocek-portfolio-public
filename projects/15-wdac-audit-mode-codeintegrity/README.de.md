@@ -2,21 +2,11 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7, Pester. Ereignisse sind erzeugte XML-Texte, es wird kein Ereignisprotokoll gelesen und nichts hochgeladen.
+Auswertung von CodeIntegrity-Ereignissen aus dem Audit-Modus von App Control for Business (WDAC), umgesetzt als Referenzimplementierung in PowerShell 7 mit Pester. Die Ereignisse sind erzeugte XML-Texte. Es wird kein Ereignisprotokoll gelesen und nichts hochgeladen.
 
-## Kurzbeschreibung
+## Vom Ereignis zum Regelvorschlag
 
-App Control for Business (WDAC) läuft im Audit-Modus und meldet, was eine erzwungene Richtlinie blockieren würde. Das Projekt wertet diese Ereignisse aus. Es liest die Ereignisse aus ihrem XML, verbindet Signer-Daten über die Aktivitäts-ID, bildet eine Software-Liste und schlägt je Gruppe einen Regeltyp vor. Dazu kommt der Upload der gesammelten CSV per Graph mit einer Berechtigung, die auf eine Site begrenzt ist.
-
-## Umfang und Grenzen
-
-- Im Repository: XML-Parser für 3076 (Audit, würde blockieren), 3077 (erzwungen, blockiert) und 3089 (Signaturinformation), Join der Signer, Gruppierung, Regelvorschlag, Abdeckungsprüfung, CSV-Ausgabe mit Schutz vor Tabellenformeln, Aufbau der Upload-Anfrage und der Site-Berechtigung, Offline-Demo.
-- Das Schema der 3089-Zeile ist hier auf PublisherName und IssuerName vereinfacht. Feldnamen können je Windows-Version abweichen, vor dem Einsatz mit echten Ereignissen abgleichen. Unbekannte Felder werden ignoriert.
-- Nicht im Repository: das Lesen des Ereignisprotokolls auf dem Gerät, die Verteilung des Collectors, die Erzeugung der Richtlinien-XML, der Wechsel in den erzwungenen Modus.
-- Der Regelvorschlag ist ein Ausgangspunkt für eine Entscheidung. Das Modul schreibt keine Richtlinie.
-- Upload-Sitzungen für Dateien über 4 MB sind nicht umgesetzt, die Anfrage dafür wird nur aufgebaut.
-
-## Ansatz
+Im Audit-Modus meldet WDAC, was eine erzwungene Richtlinie blockieren würde. Das Modul liest diese Ereignisse aus ihrem XML, verbindet Signer-Daten über die Aktivitäts-ID, bildet eine Software-Liste und schlägt je Gruppe einen Regeltyp vor. Die gesammelte CSV geht per Graph an eine Bibliothek, und die Berechtigung dafür ist auf eine Site begrenzt.
 
 ```mermaid
 flowchart LR
@@ -55,25 +45,31 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Entscheidungen
+## Regeln bei der Auswertung
 
-- Audit und Erzwingung getrennt zählen. 3076 sagt, was passieren würde, 3077 sagt, was passiert ist.
-- Ein fehlendes Feld bleibt leer. Eine leere Zeichenkette würde bei der Gruppierung wie ein Wert aussehen.
-- Signer über die Aktivitäts-ID und das Gerät verbinden. Ohne Treffer bleibt die Datei sichtbar in der Gruppe "Unknown" und verschwindet nicht.
-- Kein Ereignis heißt nicht, dass nichts blockiert würde. Ein Gerät ohne Meldung erhält NoData, bevor jemand von der Abdeckung spricht.
-- Pfadregeln nie für benutzerschreibbare Ordner. Der Vorschlag geht dort an einen Menschen.
-- CSV-Zellen, die mit =, +, - oder @ beginnen, bekommen ein Hochkomma. Ein Dateiname wird in einer Tabellenkalkulation sonst zur Formel.
-- Die Upload-Anfrage trägt `conflictBehavior=fail`. Eine vorhandene Datei wird nicht überschrieben.
+3076 sagt, was passieren würde, 3077 sagt, was passiert ist. Deshalb zählt das Modul Audit und Erzwingung getrennt. Ein fehlendes Feld bleibt leer und wird nicht zur leeren Zeichenkette, weil die sonst bei der Gruppierung wie ein Wert aussähe.
 
-## Berechtigungen und Trade-offs
+Signer verbindet das Modul über Aktivitäts-ID und Gerät. Ohne Treffer bleibt die Datei in der Gruppe "Unknown" sichtbar. Ein Gerät ohne Ereignis bekommt den Status NoData, denn ein fehlendes Ereignis heißt nicht, dass nichts blockiert würde.
 
-| Entscheidung | Grund | Preis |
+Für benutzerschreibbare Ordner schlägt das Modul nie eine Pfadregel vor, dort entscheidet ein Mensch. CSV-Zellen, die mit =, +, - oder @ beginnen, bekommen ein Hochkomma, damit ein Dateiname in einer Tabellenkalkulation nicht zur Formel wird. Die Upload-Anfrage trägt `conflictBehavior=fail` und überschreibt keine vorhandene Datei.
+
+## Berechtigungen für den Upload
+
+| Entscheidung | Grund | Folge |
 |---|---|---|
 | Sites.Selected mit Schreibrecht auf eine Site | Der Upload braucht Schreibzugriff auf eine Bibliothek und nicht auf alle Sites | Die Freigabe je Site ist ein zusätzlicher Schritt (`New-SiteGrantRequest` baut ihn) |
 | Breite Rollen wie Sites.ReadWrite.All oder Files.ReadWrite.All gelten als Befund | Ein Upload-Konto mit diesen Rollen könnte weit mehr ändern als nötig | Das Prüfmodul meldet auch Konten, die aus Bequemlichkeit so angelegt wurden |
 | Eine reine Leserolle genügt nicht und gilt ebenfalls als Befund | Mit Lesezugriff lässt sich nichts hochladen | Fehlkonfigurationen fallen früh auf |
-| Credentials auf Geräten | Direkter Upload vom Gerät braucht eine Identität dort | Ein Zertifikat je Gerät oder ein gemeinsamer Schlüssel erhöht die Angriffsfläche. Ein Relay mit Managed Identity wäre die Alternative, die das Lab nicht baut |
+| Credentials auf Geräten | Direkter Upload vom Gerät braucht eine Identität dort | Ein Zertifikat je Gerät oder ein gemeinsamer Schlüssel erhöht die Angriffsfläche. Ein Relay mit Managed Identity wäre die Alternative, die hier nicht gebaut ist |
 | Einfacher PUT bis 4 MB | Ein Aufruf, wenig Zustand | Größere Dateien brauchen eine Upload-Sitzung |
+
+## Was im Ordner liegt und was nicht
+
+Im Repository liegen der XML-Parser für 3076 (Audit, würde blockieren), 3077 (erzwungen, blockiert) und 3089 (Signaturinformation), der Signer-Join, Gruppierung, Regelvorschlag, Abdeckungsprüfung, die CSV-Ausgabe mit Schutz vor Tabellenformeln, der Aufbau der Upload-Anfrage und der Site-Berechtigung sowie ein Beispiellauf.
+
+Das Schema der 3089-Zeile ist hier auf PublisherName und IssuerName vereinfacht. Feldnamen können je Windows-Version abweichen und gehören vor dem Einsatz mit echten Ereignissen abgeglichen. Unbekannte Felder werden ignoriert.
+
+Nicht dazu gehören das Lesen des Ereignisprotokolls auf dem Gerät, die Verteilung des Collectors, die Erzeugung der Richtlinien-XML und der Wechsel in den erzwungenen Modus. Der Regelvorschlag ist ein Ausgangspunkt für eine Entscheidung, das Modul schreibt keine Richtlinie. Upload-Sitzungen für Dateien über 4 MB sind nicht umgesetzt, die Anfrage dafür wird nur aufgebaut.
 
 ## Beispiel
 
@@ -82,19 +78,19 @@ flowchart LR
 ```text
 1. Software list from audit events
 
-Software                    Events Devices Files UserWriteable
---------                    ------ ------- ----- -------------
-Contoso Software|Lab Viewer      2       2     2             0
-Fabrikam Tools|Lab Helper        1       1     1             1
-Unknown                          1       1     1             0
+Software                       Events Devices Files UserWriteable
+--------                       ------ ------- ----- -------------
+Contoso Software|Sample Viewer      2       2     2             0
+Fabrikam Tools|Sample Helper        1       1     1             1
+Unknown                             1       1     1             0
 
 2. Rule suggestions
 
-Software                    Rule
---------                    ----
-Contoso Software|Lab Viewer PublisherRule
-Fabrikam Tools|Lab Helper   ManualReview
-Unknown                     ManualReview
+Software                       Rule
+--------                       ----
+Contoso Software|Sample Viewer PublisherRule
+Fabrikam Tools|Sample Helper   ManualReview
+Unknown                        ManualReview
 
 3. Coverage, three devices expected
 
@@ -105,16 +101,16 @@ PC-EXAMPLE02 Reported
 PC-EXAMPLE03 NoData
 ```
 
-## Testmatrix
+## Tests
 
 | Ebene | Wie geprüft | Stand |
 |---|---|---|
 | Parser, Signer-Join, Gruppierung, Regelvorschlag, Abdeckung | Pester mit erzeugtem Ereignis-XML | 24 Tests im Projekt |
 | CSV-Ausgabe und Upload-Anfrage | Pester, Transport als Ersatz | grün |
 | Berechtigungsprüfung und Site-Freigabe | Pester | grün |
-| Offline-Demo | Test vergleicht die Ausgabe mit der gespeicherten Datei | grün |
-| PowerShell 7 unter Linux | alle Tests | ja |
-| Echte Ereignisse, Windows PowerShell 5.1, Graph-Aufrufe | nicht getestet | offen |
+| Beispiellauf | Test vergleicht die Ausgabe mit der gespeicherten Datei | grün |
+| PowerShell 7 unter Linux | alle Tests | grün |
+| Echte Ereignisse, Windows PowerShell 5.1, Graph-Aufrufe | nicht Teil dieses Repositorys | nicht getestet |
 
 ## Ausführen
 

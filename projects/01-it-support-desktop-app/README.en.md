@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-The core patterns of a support tool with a window, in a generic version: exact matching, verified changes and the lifecycle of runspaces. The window and the connection code are not part of it.
+Reference implementation of the core patterns of a support tool whose version 1.0 is in operation. This folder shows exact matching, verified changes and the lifecycle of runspaces in a generic form with neutral test data, built in PowerShell 7 with Pester. The window and the connection code are not part of it.
 
 ## Flow
 
@@ -46,7 +44,7 @@ flowchart LR
 
 ## Concurrency and the TOCTOU limit
 
-The fresh read right before the write narrows the window between check and change, it does not close it. If a second person or process changes the state between read and write, the check applies to a state that no longer exists (time of check, time of use). The read-back after the change shows what holds in the end, but it cannot prevent the change. Two operators on the same object are not locked against each other in the lab code. A lock or a version check (ETag) on the target would be the next step and is not implemented.
+The fresh read right before the write narrows the window between check and change, it does not close it. If a second person or process changes the state between read and write, the check applies to a state that no longer exists (time of check, time of use). The read-back after the change shows what holds in the end, but it cannot prevent the change. Two operators on the same object are not locked against each other in the published code. A lock or a version check (ETag) on the target would be the next step and is not implemented.
 
 The runspaces run in parallel, each job has a state of its own and is collected exactly once. Shared mutable state between jobs is not intended.
 

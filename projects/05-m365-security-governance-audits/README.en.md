@@ -1,37 +1,18 @@
-# Read-only M365 security audit
+# M365 security audit, read-only
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester, no access to a tenant.
+Reference implementation of the evaluation logic for a read-only Microsoft 365 audit on an E3 licence baseline. Every check ends as OK, finding or not checkable, and the run status is kept separately. Specific findings and tenant data from operations are not part of this publication. The sample report works with neutral test data, PowerShell 7 and Pester, without access to a tenant.
 
-## Summary
+## Three results per check
 
-Evaluation module for a read-only Microsoft 365 audit on an E3 licence baseline. Every check ends as OK, finding or not checkable. The run status is a separate field and only says whether the run finished. A sample report shows all three results side by side.
+An audit must not change anything. The module therefore contains no writing call, and an AST test searches the module for known write patterns. That test only protects against the patterns it knows.
 
-## Scope and limits
+A failed DNS or API query gives not checkable and never turns into OK. The run status only says whether the run finished. A single not checkable item therefore does not turn a finished run into a partial one.
 
-| Area | Implemented in the module | Deliberately not implemented |
-|---|---|---|
-| SPF | DNS lookup count per RFC 7208, recursive resolution of include and redirect, multiple SPF records | void lookup limit, macro expansion, checks of individual MX targets |
-| DMARC | version, policy (p) and a valid rua address with mailto | sp, pct, adkim, aspf, ruf and authorisation of external report recipients |
-| DKIM | service configuration and DNS publication separate, CNAME per selector | telling a missing record from a resolver error in the example call |
-| Conditional Access | block legacy authentication, MFA for all users, emergency accounts excluded, report-only counted separately | see the table on identity types |
-| Defender, SharePoint, Purview, Secure Score | design only (diagram) | no code |
-| Collectors for Graph, Exchange Online and DNS | not in the repository, resolver and data are injected | run against a real tenant |
+For DKIM the code keeps configuration and publication apart, because DKIM can be active in the service while the public key is missing from DNS. It checks the selector CNAME first and reads the key at its target.
 
-Conditional Access by identity type:
-
-| Identity type | What the module checks | Limit |
-|---|---|---|
-| Users | condition "All users" with all cloud apps, exclusions by user ID | an exclusion by group or role counts as a deviation, group membership is not resolved |
-| Administrator roles | not evaluated separately | no check for phishing-resistant sign-in for roles |
-| Guests and external users | only as far as they fall under "All users" | the guest condition is not read |
-| Service principals | not evaluated | policies for workload identities are missing |
-| Emergency accounts | exclusion in every enforced policy that applies to them | policies scoped by group or role give not checkable |
-
-Further limits of the Conditional Access check: the legacy block check looks at client types and the block, not at the scope of the policy. An authentication strength counts as MFA without rating the strength itself. Report-only policies appear as a check of their own and never count as enforced.
-
-## Approach
+E3 is the yardstick. Functions from E5 are listed as not licensed and not as a gap.
 
 ```mermaid
 flowchart LR
@@ -70,21 +51,36 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Decisions
-
-- Read only. The module contains no writing call. An AST test looks for known write patterns in the module. It protects against those patterns and guarantees nothing beyond them.
-- Run status and evaluation stay separate. A single not checkable item does not turn a finished run into a partial one.
-- Configuration and publication stay separate. DKIM can be active in the service while the public key is missing. The code checks the selector CNAME first and reads the key at its target.
-- A failed DNS or API query gives not checkable. It never turns into OK anywhere.
-- E3 as the yardstick. Functions from E5 are listed as not licensed and not as a gap.
-
-### SPF per RFC 7208
+## SPF per RFC 7208
 
 The limit of 10 DNS queries counts the mechanisms include, a, mx, ptr and exists and the modifier redirect (section 4.6.4). a and mx count one lookup each, also with a prefix length such as a/24. With a resolver the module follows include and redirect recursively and detects cycles. The second limit of the RFC, at most two void lookups (queries without a result), is not implemented. A record that exceeds that limit can still be rated OK here.
 
-## Permissions and trade-offs
+## What the module checks and what it does not
 
-| Decision | Reason | Price |
+| Area | Implemented in the module | Deliberately not implemented |
+|---|---|---|
+| SPF | DNS lookup count per RFC 7208, recursive resolution of include and redirect, multiple SPF records | void lookup limit, macro expansion, checks of individual MX targets |
+| DMARC | version, policy (p) and a valid rua address with mailto | sp, pct, adkim, aspf, ruf and authorisation of external report recipients |
+| DKIM | service configuration and DNS publication separate, CNAME per selector | telling a missing record from a resolver error in the example call |
+| Conditional Access | block legacy authentication, MFA for all users, emergency accounts excluded, report-only counted separately | see the table on identity types |
+| Defender, SharePoint, Purview, Secure Score | design only (diagram) | no code |
+| Collectors for Graph, Exchange Online and DNS | not in the repository, resolver and data are injected | run against a real tenant |
+
+Conditional Access by identity type:
+
+| Identity type | What the module checks | Limit |
+|---|---|---|
+| Users | condition "All users" with all cloud apps, exclusions by user ID | an exclusion by group or role counts as a deviation, group membership is not resolved |
+| Administrator roles | not evaluated separately | no check for phishing-resistant sign-in for roles |
+| Guests and external users | only as far as they fall under "All users" | the guest condition is not read |
+| Service principals | not evaluated | policies for workload identities are missing |
+| Emergency accounts | exclusion in every enforced policy that applies to them | policies scoped by group or role give not checkable |
+
+Further limits of the Conditional Access check: the legacy block check looks at client types and the block, not at the scope of the policy. An authentication strength counts as MFA without rating the strength itself. Report-only policies appear as a check of their own and never count as enforced.
+
+## Trade-offs
+
+| Decision | Reason | Consequence |
 |---|---|---|
 | Read-only permissions for the app registration | An audit must not change anything | Each source needs its own read permission, for example Policy.Read.All for Conditional Access policies according to the Graph documentation. Check against the current documentation before use |
 | The resolver is injected | The tests run offline | The caller has to tell resolver errors from missing records |
@@ -97,7 +93,7 @@ The limit of 10 DNS queries counts the mechanisms include, a, mx, ptr and exists
 
 | Ziel | Bereich | Prüfpunkt | Status | Schweregrad | Detail |
 |---|---|---|---|---|---|
-| contoso.com | Mail | SPF | OK | Info | 1 DNS lookups in total |
+| contoso.com | Mail | SPF | OK | Info | 1 DNS lookup in total |
 | contoso.com | Mail | DMARC | Finding | Low | p=quarantine, next step reject after sender inventory |
 | contoso.com | Mail | DKIM configuration | OK | Info | Signing enabled in the service |
 | contoso.com | Mail | DKIM DNS | OK | Info | 1 of 2 selectors published |
@@ -105,20 +101,20 @@ The limit of 10 DNS queries counts the mechanisms include, a, mx, ptr and exists
 | fabrikam.com | Mail | DMARC | NotCheckable | Info | DNS lookup failed |
 | fabrikam.com | Mail | DKIM configuration | NotCheckable | Info | Service configuration not reported |
 | fabrikam.com | Mail | DKIM DNS | NotCheckable | Info | No selector could be resolved |
-| Lab-Tenant | Identity | Block legacy authentication | OK | Info |  |
-| Lab-Tenant | Identity | MFA for all users | Finding | Medium | Enforced MFA policy for All users has exclusions beyond the emergency accounts or does not cover all cloud apps |
-| Lab-Tenant | Identity | Emergency access excluded | OK | Info |  |
+| Sample-Tenant | Identity | Block legacy authentication | OK | Info |  |
+| Sample-Tenant | Identity | MFA for all users | Finding | Medium | Enforced MFA policy for All users has exclusions beyond the emergency accounts or does not cover all cloud apps |
+| Sample-Tenant | Identity | Emergency access excluded | OK | Info |  |
 
-## Test matrix
+## Tests
 
-| Layer | How it is checked | State |
+| Layer | How it is checked | Status |
 |---|---|---|
-| Evaluation logic for SPF, DMARC, DKIM, Conditional Access and summary | Pester with a replaced resolver and synthetic policies | 30 tests in the project |
+| Evaluation logic for SPF, DMARC, DKIM, Conditional Access and summary | Pester with a replaced resolver and sample policies | 30 tests in the project |
 | Read-only behaviour | AST test for known write patterns | green, covers only those patterns |
 | Sample report | a test runs the example and checks OK, finding and not checkable | green |
-| PowerShell 7 on Linux | all tests | yes |
-| Windows PowerShell 5.1 | not tested, the module requires PowerShell 7 | open |
-| Tenant and real DNS | not tested | open |
+| PowerShell 7 on Linux | all tests | green |
+| Windows PowerShell 5.1 | not intended, the module requires PowerShell 7 | not applicable |
+| Tenant and real DNS | not part of this repository | not tested |
 
 ## Run it
 

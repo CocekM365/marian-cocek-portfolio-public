@@ -1,6 +1,6 @@
 #requires -Version 5.1
 <#
-    DevSecOpsGate: lab version of the CI quality and release gate for a PowerShell script collection.
+    DevSecOpsGate: reference version of the CI quality and release gate for a PowerShell script collection.
 
     Gate idea:
       - CI-Diagnostics is always produced.

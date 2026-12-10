@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Die Kernmuster eines Support-Werkzeugs mit Oberfläche in generischer Fassung: exakte Zuordnung, verifizierte Änderungen und der Lebenszyklus von Runspaces. Oberfläche und Verbindungscode gehören nicht dazu.
+Referenzimplementierung der Kernmuster eines Support-Werkzeugs, dessen Version 1.0 im Betrieb läuft. Dieser Ordner zeigt exakte Zuordnung, verifizierte Änderungen und den Lebenszyklus von Runspaces in generischer Form mit neutralen Testdaten, umgesetzt in PowerShell 7 mit Pester. Oberfläche und Verbindungscode gehören nicht dazu.
 
 ## Ablauf
 
@@ -46,7 +44,7 @@ flowchart LR
 
 ## Nebenläufigkeit und die TOCTOU-Grenze
 
-Das frische Lesen direkt vor dem Schreiben verkleinert das Zeitfenster zwischen Prüfung und Änderung, es schließt es nicht. Ändert eine zweite Person oder ein anderer Prozess den Zustand zwischen Lesen und Schreiben, gilt die Prüfung für einen Zustand, den es nicht mehr gibt (time of check, time of use). Das Nachlesen nach der Änderung zeigt, was am Ende gilt, kann die Änderung aber nicht verhindern. Zwei Bediener auf demselben Objekt werden im Lab-Code nicht gegeneinander gesperrt. Eine Sperre oder eine Versionsprüfung (ETag) auf dem Ziel wäre der nächste Schritt und ist nicht umgesetzt.
+Das frische Lesen direkt vor dem Schreiben verkleinert das Zeitfenster zwischen Prüfung und Änderung, es schließt es nicht. Ändert eine zweite Person oder ein anderer Prozess den Zustand zwischen Lesen und Schreiben, gilt die Prüfung für einen Zustand, den es nicht mehr gibt (time of check, time of use). Das Nachlesen nach der Änderung zeigt, was am Ende gilt, kann die Änderung aber nicht verhindern. Zwei Bediener auf demselben Objekt werden im veröffentlichten Code nicht gegeneinander gesperrt. Eine Sperre oder eine Versionsprüfung (ETag) auf dem Ziel wäre der nächste Schritt und ist nicht umgesetzt.
 
 Die Runspaces laufen parallel, jeder Auftrag hat einen eigenen Zustand und wird genau einmal abgeholt. Gemeinsamer veränderbarer Zustand zwischen Aufträgen ist nicht vorgesehen.
 

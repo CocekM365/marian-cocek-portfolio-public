@@ -1,6 +1,6 @@
 ﻿#requires -Version 7.0
 <#
-    Provisioning: lab version of the request validation and planning behind a SharePoint/Teams
+    Provisioning: reference version of the request validation and planning behind a SharePoint/Teams
     provisioning platform (request form, Azure Function, queue, worker).
 
       Test-ProvisioningRequest  validates a request against templates and naming rules

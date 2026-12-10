@@ -5,7 +5,7 @@ BeforeAll {
     $script:sibling = Join-Path $script:base 'repo-alt'
     New-Item -ItemType Directory -Path $script:repo, $script:sibling -Force | Out-Null
     & git -C $script:repo init -q
-    Set-Content -LiteralPath (Join-Path $script:repo 'clean.md') -Value 'Lab user01@contoso.com, see https://learn.microsoft.com/en-us/powershell'
+    Set-Content -LiteralPath (Join-Path $script:repo 'clean.md') -Value 'Sample user01@contoso.com, see https://learn.microsoft.com/en-us/powershell'
 }
 
 AfterAll {
@@ -15,13 +15,13 @@ AfterAll {
 Describe 'Test-PortfolioHygiene.ps1' {
     It 'accepts a deny list in a sibling folder whose name starts like the repository' {
         $deny = Join-Path $sibling 'deny.txt'
-        Set-Content -LiteralPath $deny -Value 'LabDenyTerm'
+        Set-Content -LiteralPath $deny -Value 'SampleDenyTerm'
         { & $scriptPath -Root $repo -DenyListPath $deny -PassThru 6>$null } | Should -Not -Throw
     }
 
     It 'refuses a deny list inside the repository' {
         $deny = Join-Path $repo 'deny.txt'
-        Set-Content -LiteralPath $deny -Value 'LabDenyTerm'
+        Set-Content -LiteralPath $deny -Value 'SampleDenyTerm'
         try { { & $scriptPath -Root $repo -DenyListPath $deny -PassThru 6>$null } | Should -Throw '*outside the repository*' }
         finally { Remove-Item -LiteralPath $deny -Force }
     }
@@ -30,7 +30,7 @@ Describe 'Test-PortfolioHygiene.ps1' {
         $dir = Join-Path $base 'repo-ext'
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
         & git -C $dir init -q
-        $mail = 'ops' + '@' + 'lab-leak.' + 'de'
+        $mail = 'ops' + '@' + 'sample-leak.' + 'de'
         Set-Content -LiteralPath (Join-Path $dir '.env') -Value "MAIL=$mail"
         Set-Content -LiteralPath (Join-Path $dir 'cert.pem') -Value ('\\' + 'FILESRV01\share')
         Set-Content -LiteralPath (Join-Path $dir 'app.config') -Value "<add key='m' value='$mail' />"
@@ -47,12 +47,12 @@ Describe 'Test-PortfolioHygiene.ps1' {
         $dir = Join-Path $base 'repo-bin'
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
         & git -C $dir init -q
-        $bytes = [Text.Encoding]::ASCII.GetBytes('ops' + '@' + 'lab-leak.' + 'de') + [byte[]](0, 1, 2)
+        $bytes = [Text.Encoding]::ASCII.GetBytes('ops' + '@' + 'sample-leak.' + 'de') + [byte[]](0, 1, 2)
         [IO.File]::WriteAllBytes((Join-Path $dir 'blob.dat'), $bytes)
         @(& $scriptPath -Root $dir -PassThru 6>$null) | Should -HaveCount 0
     }
 
-    It 'reports nothing for fictitious lab data' {
+    It 'reports nothing for fictitious sample data' {
         @(& $scriptPath -Root $repo -PassThru 6>$null) | Should -HaveCount 0
     }
 }

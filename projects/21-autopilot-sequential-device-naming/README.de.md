@@ -2,7 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Die Lösung läuft produktiv. Das Repository zeigt die Namenslogik mit neutralen Testdaten, weil Firmendaten nicht öffentlich gehören. Zielplattform ist Windows PowerShell 5.1. Die Tests laufen mit PowerShell 7 unter Linux. Windows PowerShell 5.1 ist in diesem Repository nicht getestet.
+Die Namensvergabe ist im Betrieb im Einsatz und läuft dort unter Windows PowerShell 5.1. Dieses Repository enthält die anonymisierte Vergabelogik und ihre Tests mit neutralen Beispieldaten. Die produktive Umgebung, Geräteinformationen und interne Konfigurationen gehören nicht zur Veröffentlichung. Die Tests in diesem Repository laufen unter PowerShell 7 auf Linux.
 
 ![Gesamtüberblick: CSV, Microsoft Graph, Entra ID, Intune und Win32-App bis zum benannten Gerät](images/autopilot-architecture-overview.png)
 
@@ -12,9 +12,9 @@ Neue Notebooks sollten über Windows Autopilot hybrid eingerichtet werden und ei
 
 Beim Microsoft Entra Join kann Autopilot den Namen über %SERIAL% oder %RAND:x% setzen. x legt die Anzahl der Zufallsziffern fest. Im Hybrid-Join ist diese Vorlage im Autopilot-Profil ausgegraut. Das Domain-Join-Profil nimmt nur ein Präfix, die restlichen Zeichen werden zufällig vergeben. %SERIAL% steht dort nicht zur Verfügung. Siehe [Autopilot-Profile](https://learn.microsoft.com/en-us/autopilot/profiles) und [Domain-Join-Profil](https://learn.microsoft.com/en-us/mem/intune/configuration/domain-join-configure).
 
-Früher hing der Name davon ab, wer das Gerät aufgesetzt hat. Ich habe die Vergabe außerhalb von Autopilot entworfen und automatisiert. Die Lösung ist im Einsatz.
+Vorher gab es kein einheitliches Schema für die Inventarnummer. Ich habe die Vergabe außerhalb von Autopilot entworfen und automatisiert.
 
-Der Hybrid-Join ist hier eine Vorgabe der bestehenden Umgebung. Für neue Geräte empfiehlt Microsoft den cloudnativen Microsoft Entra Join.
+Die Umgebung ist hybrid eingebunden, deshalb kommt das Domain-Join-Profil zum Einsatz und nicht Microsoft Entra Join.
 
 Die Rename-App, den Erkennungsmarker und den Bereinigungsplan beschreibt [Projekt 03](../03-autopilot-intune-app-deployment/README.de.md).
 
@@ -26,11 +26,11 @@ Den Abgleich ziehe ich über drei Quellen: die bestehende CSV, Entra ID und Intu
 
 Bestehende CSV-Zeilen bleiben stehen. Hat ein Gerät noch keine Zeile in der CSV, übernimmt der Plan einen gültigen Namen aus Entra ID oder Intune. Entra ID hat dabei Vorrang vor Intune. Erst wenn beides fehlt, gibt es die höchste belegte Nummer plus eins. Lücken fülle ich bewusst nicht. Eine freie Nummer kann zu einem Gerät gehören, das gerade außer Dienst ist. Zwei Geräte mit derselben Nummer sind ein Konflikt, dann wird nichts geschrieben.
 
-Graph nutze ich nur lesend. Der Abgleich braucht Lesezugriff auf Autopilot-Identitäten, Entra-Geräte und Intune-Geräte. Das Anwenden des Plans auf die CSV und der Upload der App bleiben Handarbeit.
+Graph nutze ich nur lesend. Der Abgleich braucht Lesezugriff auf Autopilot-Identitäten, Entra-Geräte und Intune-Geräte. Das Anwenden des Plans auf die CSV ist ein eigener, bewusster Schritt.
 
-Ohne `-Apply` entsteht nur ein Plan. Mit `-Apply` wird nur angehängt, die alte Datei wird vorher gesichert. Eine leere Geräteliste oder eine fehlende Graph-Antwort bricht den Lauf ab. Eine leere Antwort darf nicht als "nichts zu tun" gelten.
+Ohne `-Apply` entsteht nur ein Plan. Mit `-Apply` wird nur angehängt, die alte Datei wird vorher gesichert. Eine leere Geräteliste oder eine fehlende Graph-Antwort bricht den Lauf ab, weil eine leere Antwort sonst wie ein leerer Bestand aussehen würde.
 
-Laut Microsoft-Dokumentation braucht die Vorabbereitstellung im Hybrid-Join keine Verbindung zum Domänencontroller. Der Domänenbeitritt soll erst im Benutzerablauf passieren. Das steht im [Technician Flow zur Hybrid-Vorabbereitstellung](https://learn.microsoft.com/en-us/autopilot/tutorial/pre-provisioning/hybrid-azure-ad-join-technician-flow). Im Betrieb sieht das anders aus: Ist der DC in der Technikerphase erreichbar, wird der Domänenbeitritt bereits dort mit dem Zufallsnamen aus dem Domain-Join-Profil abgeschlossen. Genau darauf baut die Umbenennung auf. Eine Win32-App benennt das Gerät um und startet es neu. Den Namen tippt niemand mehr ein. Bereinigt wird erst nach Prüfung des Dry-Runs. Der Plan dafür steht in Projekt 03.
+Laut Microsoft-Dokumentation braucht die Vorabbereitstellung im Hybrid-Join keine Verbindung zum Domänencontroller, der Domänenbeitritt folgt im Benutzerablauf. Das steht im [Technician Flow zur Hybrid-Vorabbereitstellung](https://learn.microsoft.com/en-us/autopilot/tutorial/pre-provisioning/hybrid-azure-ad-join-technician-flow). Ist der Domänencontroller in der Technikerphase erreichbar, kann der Beitritt aber schon dort mit dem Zufallsnamen aus dem Domain-Join-Profil abgeschlossen werden. Die Umbenennung setzt deshalb erst nach dem Hybrid-Join an: Eine Win32-App setzt den Namen aus der CSV und startet das Gerät neu.
 
 Die CSV ist UTF-8 mit BOM, damit Windows PowerShell 5.1 sie richtig liest. Der Quelltext bleibt reines ASCII. Seriennummern mit Sonderzeichen lehne ich ab, damit eine Seriennummer die CSV-Struktur nicht verändern kann.
 
@@ -63,7 +63,7 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-Im Repository liegen die Zahlenlogik, der Plan, das Lesen der drei Gerätelisten über einen eingesetzten Graph-Transport, die CSV-Sicherung und das Anhängen sowie eine Offline-Demo. Paketbau der Win32-App, Upload, Zuweisungen, Autopilot-Profile, Intune Connector für Active Directory und der Hybrid-Join selbst sind beschrieben und stehen nicht als Code in diesem Ordner.
+Im Repository liegen die Zahlenlogik, der Plan, das Lesen der drei Gerätelisten über einen eingesetzten Graph-Transport, die CSV-Sicherung und das Anhängen sowie ein Beispiellauf. Paketbau der Win32-App, Upload, Zuweisungen, Autopilot-Profile, Intune Connector für Active Directory und der Hybrid-Join selbst sind beschrieben und stehen nicht als Code in diesem Ordner.
 
 ![Ablauf der Nummernvergabe mit Abgleich von CSV, Entra ID und Intune](images/autopilot-naming-flow.png)
 
@@ -169,7 +169,7 @@ flowchart LR
 
 ## Voraussetzungen
 
-Zielplattform ist Windows PowerShell 5.1. Die Tests laufen mit PowerShell 7 unter Linux. Windows PowerShell 5.1 ist in diesem Repository nicht getestet.
+Zielplattform ist Windows PowerShell 5.1.
 
 Graph-Abfragen müssen unter der PowerShell-Version laufen, die das benötigte Modul laden kann. Der veröffentlichte Code fragt Graph nur über GET ab. Der Transport wird von außen übergeben.
 
@@ -183,33 +183,31 @@ Die drei Abfragen brauchen mindestens diese Leserechte, jeweils als Anwendungs- 
 
 Die Datei hat die Spalten `SerialNumber` und `ComputerName` und wird als UTF-8 mit BOM geschrieben. Zulässig sind Seriennummern aus A-Z, a-z, 0-9, Punkt, Unterstrich und Bindestrich, höchstens 64 Zeichen.
 
-## Betrieb und Fehlerfälle aus der Produktion
+## Betriebliche Anforderungen und Randbedingungen
 
-Diese Punkte habe ich im laufenden Betrieb beobachtet.
+Kann die PowerShell-Sitzung das Graph-Modul nicht laden oder fehlt die Anmeldung, kommen leere Gerätelisten zurück. Das Skript darf damit nicht weiterrechnen. `Get-DeviceInventory` stoppt in diesem Fall mit einer Fehlermeldung.
 
-PowerShell 5.1 ohne das Graph-Modul lieferte 0 Geräte. Graph-Abfragen müssen unter der PowerShell-Version laufen, die das benötigte Modul laden kann. Fehlt die Anmeldung, darf das Skript nicht mit einer leeren Liste weitermachen. Im veröffentlichten Code stoppt `Get-DeviceInventory` dann mit einer Fehlermeldung.
+Ein vorhandenes AD-Computerkonto mit dem Zielnamen kann die Umbenennung verhindern. Solche Konflikte gehören vor der Verteilung geklärt. In den Testdaten ist das nicht nachgebaut.
 
-Die Umbenennung schlug mit Fehler 1603 fehl, weil ein vorhandenes AD-Computerkonto mit abhängigen Objekten im Weg war. Das hängt an der Umgebung und ist in den Testdaten nicht nachgebaut.
+Der Hybrid-Join setzt einen verfügbaren Intune Connector für Active Directory voraus und muss stehen, bevor die Rename-App läuft.
 
-Der Hybrid-Join setzt einen verfügbaren Intune Connector für Active Directory voraus. Der Hybrid-Join muss stehen, bevor die Rename-App läuft.
+Alte Geräteobjekte werden erst nach Prüfung eines Dry-Runs bereinigt. Autopilot-Identität und verknüpftes Entra-Gerät bleiben dabei stehen. Den Plan dafür beschreibt Projekt 03.
 
-Bereinigt wird erst nach Prüfung des Dry-Runs. Verwaiste Objekte werden mit engem Filter und Restore-Check angefasst, der Autopilot-Hash und das verknüpfte Entra-Gerät bleiben stehen. Der Plan dafür steht in Projekt 03.
-
-Bei Hybrid kann es vorübergehend zwei Entra-Geräteobjekte geben: das durch Autopilot vorbereitete Objekt und das später synchronisierte Hybrid-Objekt. Im ESP blockieren nur die nötigen Apps, alles andere darf nachlaufen. Nach dem Paketbau blieben Upload, Erkennung und Zuweisung im Betrieb Handarbeit.
+Bei Hybrid sind vorübergehend zwei Entra-Geräteobjekte normal: das von Autopilot vorbereitete Objekt und das später synchronisierte Hybrid-Objekt. In der Enrollment Status Page sollten nur die nötigen Apps blockieren.
 
 ## Grenzen
 
 Graph wird nur lesend abgefragt. Der veröffentlichte Code schreibt nichts in den Tenant. Geräte ohne Domänenbeitritt, die nur in Entra ID stehen, sind im Schema nicht abgedeckt. Das Präfix PC- und alle Seriennummern in diesem Repository sind Platzhalter.
 
-Windows PowerShell 5.1 ist in diesem Repository nicht getestet. Ein Lauf gegen einen echten Tenant, Intune oder Autopilot ist hier ebenfalls nicht getestet.
+Die Tests in diesem Repository decken weder Windows PowerShell 5.1 noch einen Lauf gegen einen echten Tenant, Intune oder Autopilot ab.
 
 ## Was die Tests abdecken
 
 Unter PowerShell 7 auf Linux laufen 29 Pester-Tests, alle grün.
 
-Sie prüfen das Lesen gültiger Namen, die Vereinigung belegter Nummern aus CSV, Entra ID und Intune, den Plan (Behalten, Übernehmen, neue Nummer, Konflikt, Gruppentag, leere Liste, doppelte und ungültige Seriennummern, Wiederholung auf denselben Daten), das Schreiben der CSV (BOM, Sicherung, nur Anhängen, kein Schreiben ohne `-Apply`) und den Graph-Transport (Paging, fehlende Antwort, leere Autopilot-Liste). Die Offline-Demo wird gegen eine gespeicherte Ausgabe verglichen.
+Sie prüfen das Lesen gültiger Namen, die Vereinigung belegter Nummern aus CSV, Entra ID und Intune, den Plan (Behalten, Übernehmen, neue Nummer, Konflikt, Gruppentag, leere Liste, doppelte und ungültige Seriennummern, Wiederholung auf denselben Daten), das Schreiben der CSV (BOM, Sicherung, nur Anhängen, kein Schreiben ohne `-Apply`) und den Graph-Transport (Paging, fehlende Antwort, leere Autopilot-Liste). Der Beispiellauf wird gegen eine gespeicherte Ausgabe verglichen.
 
-Offen bleiben Windows PowerShell 5.1 und ein Lauf gegen Graph, Intune, Autopilot oder eine Test-VM. Das gehört zu Teil 2.
+Ein Lauf unter Windows PowerShell 5.1 und gegen Graph, Intune, Autopilot oder eine Test-VM gehört zu Teil 2.
 
 ## Beispiel
 
@@ -223,14 +221,14 @@ Offen bleiben Windows PowerShell 5.1 und ein Lauf gegen Graph, Intune, Autopilot
 
 SerialNumber ComputerName Action Source
 ------------ ------------ ------ ------
-LAB-SN-001   PC-0001      Keep   CSV
-LAB-SN-002   PC-0002      Keep   CSV
-LAB-SN-003   PC-0003      Keep   CSV
-LAB-SN-004   PC-0008      New    Next free number
-LAB-SN-005   PC-0005      Adopt  Entra ID
-LAB-SN-006   PC-0009      New    Next free number
-LAB-SN-007   PC-0007      Adopt  Intune
-LAB-SN-008   PC-0010      New    Next free number
+SN-TEST-001  PC-0001      Keep   CSV
+SN-TEST-002  PC-0002      Keep   CSV
+SN-TEST-003  PC-0003      Keep   CSV
+SN-TEST-004  PC-0008      New    Next free number
+SN-TEST-005  PC-0005      Adopt  Entra ID
+SN-TEST-006  PC-0009      New    Next free number
+SN-TEST-007  PC-0007      Adopt  Intune
+SN-TEST-008  PC-0010      New    Next free number
 ```
 
 Die Nummern 4 und 6 bleiben frei. Ein zweiter Lauf auf denselben Daten ändert nichts. Die vollständige Ausgabe steht in `code/examples/expected-output.txt`.
@@ -239,7 +237,7 @@ Die Nummern 4 und 6 bleiben frei. Ein zweiter Lauf auf denselben Daten ändert n
 
 ```powershell
 Import-Module ./code/DeviceNaming.psm1
-$inventory = Get-Content ./code/examples/lab-inventory.json -Raw | ConvertFrom-Json
+$inventory = Get-Content ./code/examples/sample-inventory.json -Raw | ConvertFrom-Json
 $plan = New-NumberingPlan -Mapping @() -AutopilotDevice $inventory.autopilot `
     -EntraDevice $inventory.entra -IntuneDevice $inventory.intune -Prefix 'PC-' -GroupTag 'Standard'
 $plan | Format-Table
@@ -248,6 +246,6 @@ Invoke-Pester ./code/tests -Output Detailed
 
 Mit einem echten Tenant würde `Get-DeviceInventory -GraphGet { param($Uri) Invoke-MgGraphRequest -Method GET -Uri $Uri }` die Listen holen. Das ist hier nicht getestet.
 
-## Roadmap, Teil 2
+## Nächster Schritt, Teil 2
 
-In Teil 2 plane ich eine CI/CD-Pipeline, die jede Änderung auf einer Test-VM mit Snapshot-Reset prüft. Das ist geplant. Gebaut ist bisher das Gerüst, nicht der volle Lauf.
+Als Nächstes ist eine automatisierte End-to-End-Prüfung geplant. Eine CI/CD-Pipeline soll jede Änderung auf einer Test-VM mit Snapshot-Reset prüfen.

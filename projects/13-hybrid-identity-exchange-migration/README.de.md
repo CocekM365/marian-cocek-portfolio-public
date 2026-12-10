@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Prüf- und Planungslogik für Postfachmigrationen in einer Exchange-Hybridumgebung.
+Prüf- und Planungslogik für Postfachmigrationen in einer Exchange-Hybridumgebung, als Referenzimplementierung in PowerShell 7 mit Pester und neutralen Testdaten.
 
 ## Ablauf
 

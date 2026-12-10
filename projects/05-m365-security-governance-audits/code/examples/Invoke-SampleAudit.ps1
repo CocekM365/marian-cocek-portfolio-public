@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-    Runs the evaluation logic against synthetic data and writes a Markdown report.
+    Runs the evaluation logic against neutral test data and writes a Markdown report.
 
 .DESCRIPTION
     No network access and no tenant. DNS answers, the DKIM service state and the Conditional Access
@@ -36,19 +36,19 @@ foreach ($f in Test-MailDomainAuthentication -Domain 'fabrikam.com' -ResolveTxt 
 
 $policies = @(
     @{ displayName = 'Block legacy clients'; state = 'enabled'
-       conditions = @{ clientAppTypes = @('exchangeActiveSync', 'other'); users = @{ includeUsers = @('All'); excludeUsers = @('lab-emergency-01') }; applications = @{ includeApplications = @('All') } }
+       conditions = @{ clientAppTypes = @('exchangeActiveSync', 'other'); users = @{ includeUsers = @('All'); excludeUsers = @('sample-emergency-01') }; applications = @{ includeApplications = @('All') } }
        grantControls = @{ builtInControls = @('block') } }
     @{ displayName = 'MFA for everyone'; state = 'enabled'
-       conditions = @{ users = @{ includeUsers = @('All'); excludeUsers = @('lab-emergency-01'); excludeGroups = @('lab-group-service') }; applications = @{ includeApplications = @('All') } }
+       conditions = @{ users = @{ includeUsers = @('All'); excludeUsers = @('sample-emergency-01'); excludeGroups = @('sample-group-service') }; applications = @{ includeApplications = @('All') } }
        grantControls = @{ builtInControls = @('mfa') } }
 )
-foreach ($f in Test-ConditionalAccessBaseline -Policies $policies -BreakGlassIds 'lab-emergency-01') {
-    $findings.Add(($f | Add-Member -NotePropertyName Target -NotePropertyValue 'Lab-Tenant' -PassThru))
+foreach ($f in Test-ConditionalAccessBaseline -Policies $policies -BreakGlassIds 'sample-emergency-01') {
+    $findings.Add(($f | Add-Member -NotePropertyName Target -NotePropertyValue 'Sample-Tenant' -PassThru))
 }
 
 $summary = Get-AuditRunSummary -Findings $findings
 $lines = [System.Collections.Generic.List[string]]::new()
-$lines.Add('# Beispielbericht mit synthetischen Daten')
+$lines.Add('# Beispielbericht mit neutralen Testdaten')
 $lines.Add('')
 $lines.Add('Läuft ohne Tenant und ohne Netzwerk. DNS-Antworten und Richtlinien sind Testdaten.')
 $lines.Add('')

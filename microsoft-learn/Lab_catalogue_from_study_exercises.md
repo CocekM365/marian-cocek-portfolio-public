@@ -79,4 +79,4 @@ For each lab, document:
 
 ## Publication boundary
 
-This catalogue is a new summary of subject areas, not a copy of the source exercise sheets. The original WBS logo, branded PDFs, PowerPoint decks, sample tenant files, CSV exports and user lists are deliberately not included in the portfolio.
+This catalogue is a new summary of subject areas, not a copy of the source exercise sheets. Training provider logos, branded PDFs, PowerPoint decks, sample tenant files, CSV exports and user lists are deliberately not included in the portfolio.

@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    AppleMigration: lab version of the acceptance logic for moving Apple devices to Intune.
+    AppleMigration: reference version of the acceptance logic for moving Apple devices to Intune.
 
       Get-MigrationAcceptance  every stage is accepted separately, SSO is its own stage
       Invoke-AdeTokenSync      triggers an ADE sync via Graph and only reports what was proven

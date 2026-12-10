@@ -3,7 +3,7 @@
 Purpose: combine overlapping learning goals from MD-102, MS-102, AZ-800 and AZ-801 into one coherent technical path. This roadmap is about demonstrable competence, not memorizing question banks.
 
 Reviewed: 12 October 2026  
-Status note: AZ-800 and AZ-801 retired on 30 September 2026. Microsoft lists MS-102 retirement on 30 November 2026. MD-102 is the primary active exam track in this plan. Always confirm current status in Microsoft Learn.
+Status note: AZ-800 and AZ-801 retired on 30 September 2026. MS-102 retired on 30 November 2026. MD-102 is the primary active exam track in this plan. Always confirm current status in Microsoft Learn.
 
 ## The roadmap at a glance
 
@@ -32,9 +32,9 @@ Work through:
 5. Defender, BitLocker, update management and security baselines.
 6. Graph/PowerShell, reports, endpoint analytics and proactive remediation.
 
-### Priority B: MS-102 transition
+### Priority B: MS-102 knowledge archive
 
-The official [MS-102 study guide](https://learn.microsoft.com/de-de/credentials/certifications/resources/study-guides/ms-102) covers tenant administration, Entra identity/access, Defender XDR and Purview. If the exam is not scheduled before its announced retirement, keep the knowledge path but do not describe MS-102 as a future exam target after 30 November 2026. Verify current Microsoft guidance for any successor certification rather than assuming a direct replacement.
+The official [MS-102 study guide](https://learn.microsoft.com/de-de/credentials/certifications/resources/study-guides/ms-102) covers tenant administration, Entra identity/access, Defender XDR and Purview. The exam retired on 30 November 2026. The learning path stays as a knowledge base for Microsoft 365 administration. Verify current Microsoft guidance for any successor certification rather than assuming a direct replacement.
 
 ### Priority C: Windows Server hybrid knowledge archive
 

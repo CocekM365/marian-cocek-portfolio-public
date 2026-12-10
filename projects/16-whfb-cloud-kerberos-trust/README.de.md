@@ -2,20 +2,11 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7, Pester. Der Gerätezustand ist ein erzeugter Text im Format von dsregcmd, es wird nichts auf einem Gerät oder in einem Tenant gelesen.
+Technische Bereitschaftsprüfung für Windows Hello for Business mit Cloud Kerberos Trust auf hybrid eingebundenen Geräten, umgesetzt in PowerShell 7 mit Pester. Der Gerätezustand ist ein erzeugter Text im Format von dsregcmd. Es wird nichts auf einem Gerät oder in einem Tenant gelesen.
 
-## Kurzbeschreibung
+## Was die Prüfung beantwortet
 
-Bereitschaftsprüfung für Windows Hello for Business mit Cloud Kerberos Trust auf hybrid eingebundenen Geräten. Das Modul liest den Zustand aus der Textausgabe von `dsregcmd /status`, bewertet Gerät und Mandant und fasst den Rollout zusammen. Jeder Punkt endet als OK, Befund oder nicht prüfbar.
-
-## Umfang und Grenzen
-
-- Im Repository: Parser für dsregcmd, Einstufung des Join-Typs, Bewertung je Gerät (Join, Hello-Container, Primary Refresh Token, Kerberos-Tickets), Bewertung von Mandantenfakten, Rollout-Zusammenfassung.
-- Nicht im Repository: das Sammeln der Fakten. Ob das Kerberos-Serverobjekt existiert, welche Domänencontroller laufen und welche Richtlinie zugewiesen ist, liefert der Aufrufer als Wert. Ein Wert, der fehlt, ergibt nicht prüfbar.
-- Mindeststände für Windows-Builds und Domänencontroller werden nicht verglichen. Sie stehen in der Microsoft-Dokumentation zu Cloud Kerberos Trust und können sich ändern.
-- Das Modul liest und bewertet. Es ändert nichts an einem Gerät oder in einem Tenant.
-
-## Ansatz
+Bevor Cloud Kerberos Trust ausgerollt wird, soll klar sein, welche Geräte bereit sind und warum die übrigen es nicht sind. Das Modul liest dafür den Zustand aus der Textausgabe von `dsregcmd /status`, bewertet Gerät und Mandant getrennt und fasst den Rollout zusammen. Jeder Punkt endet als OK, Befund oder nicht prüfbar.
 
 ```mermaid
 flowchart LR
@@ -58,32 +49,38 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Entscheidungen
+## Wie Tickets bewertet werden
 
-- Fehlende Zeilen bleiben unbekannt. Ein Feld, das nicht in der Ausgabe steht, wird weder zu "ja" noch zu "nein".
-- Das lokale Ticket hängt von der Netzposition ab. Fehlt es bei vorhandenem Cloud-Ticket, ist das nur ein Befund, wenn das Gerät sicher im Firmennetz liegt. Außerhalb oder bei unbekannter Position ist es nicht prüfbar.
-- Kein Cloud-Ticket ist immer ein Befund. Dann liegt die Ursache beim Serverobjekt, bei der Richtlinie oder beim Token des Benutzers.
-- Mandant und Gerät getrennt auswerten. Die Rollout-Zusammenfassung zählt nur Geräte.
-- Ein Gerät ohne Befund und ohne nicht prüfbare Punkte zählt als bereit. Ein nicht prüfbarer Punkt reicht, damit es nicht dazugehört.
+Ohne Cloud-Ticket liegt immer ein Befund vor. Die Ursache sitzt dann beim Kerberos-Serverobjekt, bei der Richtlinie oder beim Token des Benutzers.
 
-## Berechtigungen und Trade-offs
+Das lokale Ticket hängt von der Netzposition ab. Fehlt es bei vorhandenem Cloud-Ticket, wertet das Modul das nur dann als Befund, wenn das Gerät sicher im Firmennetz liegt. Außerhalb oder bei unbekannter Position bleibt der Punkt nicht prüfbar, weil ein Test auf dem Gerät die Position nicht sicher erraten kann.
 
-| Entscheidung | Grund | Preis |
+Ein Feld, das nicht in der Ausgabe steht, wird weder zu "ja" noch zu "nein", es bleibt unbekannt. Ein Gerät zählt erst als bereit, wenn es weder einen Befund noch einen nicht prüfbaren Punkt hat. Die Rollout-Zusammenfassung zählt nur Geräte, Mandantenfakten laufen getrennt.
+
+## Abwägungen
+
+| Entscheidung | Grund | Folge |
 |---|---|---|
 | Zustand aus dsregcmd statt aus dem Verzeichnis | Das Gerät kennt seine Tickets, das Verzeichnis nicht | Die Ausgabe gilt für den angemeldeten Benutzer und den Zeitpunkt des Aufrufs |
 | Kein Schreibzugriff | Die Prüfung soll risikolos wiederholbar sein | Behebung bleibt Handarbeit oder ein anderes Werkzeug |
 | Mandantenfakten kommen vom Aufrufer | Die nötigen Abfragen brauchen je nach Quelle andere Rechte | Die Rechte sind Sache des Sammlers. Lesezugriff genügt, die genauen Rollen in der aktuellen Dokumentation prüfen |
 | Netzposition als Parameter | Ein Test auf dem Gerät kann sie nicht sicher erraten | Der Aufrufer muss sie kennen oder angeben, dass er sie nicht kennt |
 
-## Testmatrix
+## Grenzen
+
+Im Repository liegen der Parser für dsregcmd, die Einstufung des Join-Typs, die Bewertung je Gerät (Join, Hello-Container, Primary Refresh Token, Kerberos-Tickets), die Bewertung von Mandantenfakten und die Rollout-Zusammenfassung.
+
+Das Sammeln der Fakten gehört nicht dazu. Ob das Kerberos-Serverobjekt existiert, welche Domänencontroller laufen und welche Richtlinie zugewiesen ist, liefert der Aufrufer als Wert. Fehlt ein Wert, ergibt das nicht prüfbar. Mindeststände für Windows-Builds und Domänencontroller vergleicht das Modul nicht, sie stehen in der Microsoft-Dokumentation zu Cloud Kerberos Trust und können sich ändern. Das Modul liest und bewertet nur und ändert nichts an einem Gerät oder in einem Tenant.
+
+## Tests
 
 | Ebene | Wie geprüft | Stand |
 |---|---|---|
 | Parser, Join-Typ, Geräteprüfung, Mandantenprüfung, Zusammenfassung | Pester mit erzeugtem dsregcmd-Text | 14 Tests im Projekt |
 | Unbekannte und fehlende Felder | eigene Tests | grün |
 | Netzposition (bekannt, unbekannt, außerhalb) | eigene Tests | grün |
-| PowerShell 7 unter Linux | alle Tests | ja |
-| Echte Geräte, echter Mandant, Windows PowerShell 5.1 | nicht getestet | offen |
+| PowerShell 7 unter Linux | alle Tests | grün |
+| Echte Geräte, echter Mandant, Windows PowerShell 5.1 | nicht Teil dieses Repositorys | nicht getestet |
 
 ## Ausführen
 

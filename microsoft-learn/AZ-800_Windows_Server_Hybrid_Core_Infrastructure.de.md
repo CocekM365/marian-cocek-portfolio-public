@@ -75,7 +75,7 @@ Verwende eine auf das Lab begrenzte Suchbasis und exportiere ausschließlich syn
     Get-ADComputer -Filter * -SearchBase "OU=Lab,DC=example,DC=invalid" |
         Select-Object Name, Enabled, DistinguishedName
 
-Ersetze die Beispiel-Suchbasis durch die OU deines eigenen isolierten Labs. Übernimm niemals Domänenbezeichnungen aus dem Kurs, etwa wbstraining.internal, in produktive Automatisierung.
+Ersetze die Beispiel-Suchbasis durch die OU deines eigenen isolierten Labs. Übernimm niemals Domänenbezeichnungen aus dem Kurs in produktive Automatisierung.
 
 ## Abschluss-Checkliste
 

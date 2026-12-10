@@ -1,16 +1,16 @@
-1. Mapping, device with group tag LabTest is left out
+1. Mapping, device with group tag SampleTag is left out
 
 SerialNumber ComputerName
 ------------ ------------
-LAB-SN-0001  NB0001
-LAB-SN-0003  NB0002
-LAB-SN-0004  NB0003
+SN-TEST-0001 NB0001
+SN-TEST-0003 NB0002
+SN-TEST-0004 NB0003
 
-2. Rename for serial LAB-SN-0004, rename action is a stand-in
-Status SUCCESS, DESKTOP-LAB01 to NB0003, marker present: True
+2. Rename for serial SN-TEST-0004, rename action is a stand-in
+Status SUCCESS, DESKTOP-TEST01 to NB0003, marker present: True
 
-3. Rename for serial LAB-SN-0002 (excluded device)
-Status FAILURE, marker present: False, message: Serial number not in mapping: LAB-SN-0002
+3. Rename for serial SN-TEST-0002 (excluded device)
+Status FAILURE, marker present: False, message: Serial number not in mapping: SN-TEST-0002
 
 4. Cleanup plan (dry run)
 

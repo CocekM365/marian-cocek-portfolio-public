@@ -1,10 +1,10 @@
 # MS-102: Microsoft 365 Administrator
 
-Track: Transitioning exam. Technical knowledge remains useful  
+Track: retired exam, the technical knowledge remains useful  
 Official study guide: [MS-102 Skills Measured](https://learn.microsoft.com/de-de/credentials/certifications/resources/study-guides/ms-102)  
 Exam information: [Exam MS-102](https://learn.microsoft.com/de-de/credentials/certifications/exams/ms-102)
 
- > Retirement notice: Microsoft’s English exam page lists 30 November 2026, while the localized study guide has shown different retirement wording. Verify the current exam booking page and current localized notice before booking. This repository retains the technical topics as a Microsoft 365 administration learning track after the exam retires.
+> Retirement notice: Microsoft retired exam MS-102 on 30 November 2026. This repository retains the technical topics as a Microsoft 365 administration learning track.
 
 Objective baseline: Microsoft Learn's guide reviewed here measures skills from 28 April 2026.
 
@@ -40,7 +40,7 @@ Before changing a tenant-wide setting, identify scope, required role, affected u
 
 Troubleshooting sequence: establish whether the identity is cloud-only or synchronized, inspect source object and scope, check connector/sync health, review attribute conflicts and sign-in logs, validate the intended access policy.
 
-Do not reuse the archive's WBS tenant, example usernames or imported CSV records. Build new synthetic test data for practice.
+Do not reuse the archive's course tenant, example usernames or imported CSV records. Build new synthetic test data for practice.
 
 ## 3. Microsoft Defender XDR
 

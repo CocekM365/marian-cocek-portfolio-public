@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-Check and planning logic for mailbox migrations in an Exchange hybrid environment.
+Check and planning logic for mailbox migrations in an Exchange hybrid environment, built as a reference implementation in PowerShell 7 with Pester and neutral test data.
 
 ## Flow
 

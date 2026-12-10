@@ -1,8 +1,8 @@
 # [Project title]
 
-> Status: [in operation / in use / plan / Lab / concept / …]  
-> Project type: [Professional experience, anonymised / Lab / concept / Study / …]  
-> Period: [MM/YYYY, MM/YYYY or lab version MM/YYYY]  
+> Status: [In operation / Reference version / Draft / Completed]  
+> Project type: [Professional experience, anonymised / Technical reference implementation / Architecture draft / Study]  
+> Period: [MM/YYYY to MM/YYYY or reference version MM/YYYY]  
 > Role: [Role]  
 > Deutsche Fassung: [README.de.md](README.de.md)
 
@@ -24,9 +24,9 @@ flowchart LR
 
 | Date | Milestone |
 |---|---|
-| [MM/YYYY or lab timeline] | [What was produced in this step] |
+| [MM/YYYY or work step] | [What was produced in this step] |
 
-Formulate unevidenced dates as a lab timeline. Do not estimate them.
+Describe unevidenced dates as a sequence of work steps. Do not estimate them.
 
 ## Result and Lessons Learned
 
@@ -52,9 +52,9 @@ Describe what is actually present. Do not claim unevidenced results.
 
 ```powershell
 Import-Module ./code/Module.psm1
-# short example that runs with synthetic data
+# short example that runs with neutral test data
 ```
 
 ## Publication Limits
 
-Not included: tenant URLs, real organisation names, user lists, credentials, internal paths or configuration. Labs use synthetic data.
+Not included: tenant URLs, real organisation names, user lists, credentials, internal paths or configuration. Examples use neutral test data.

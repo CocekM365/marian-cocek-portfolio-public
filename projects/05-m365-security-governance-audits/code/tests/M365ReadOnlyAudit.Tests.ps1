@@ -199,7 +199,7 @@ Describe 'Read-only guarantee (supplementary source check)' {
     }
 }
 
-Describe 'Sample audit with synthetic data' {
+Describe 'Sample audit with neutral test data' {
     It 'produces OK, Finding and NotCheckable results in one report' {
         $path = Join-Path ([IO.Path]::GetTempPath()) ('sample-audit-' + [guid]::NewGuid().ToString('N') + '.md')
         try {

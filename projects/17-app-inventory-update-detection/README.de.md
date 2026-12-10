@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Ein Inventar aus Listen erkannter Apps mit Vergleich gegen Mindestversionen eines Katalogs und einem Paketvorschlag. Die Zahlen einer Quelle werden nicht mit denen einer anderen addiert.
+Referenzimplementierung eines Anwendungsinventars mit Update-Erkennung, umgesetzt in PowerShell 7 mit Pester und neutralen Testdaten. Das Inventar entsteht aus Listen erkannter Apps und wird gegen die Mindestversionen eines Katalogs verglichen, dazu kommt ein Paketvorschlag. Die Zahlen einer Quelle werden nicht mit denen einer anderen addiert.
 
 ## Ablauf
 
@@ -52,9 +50,9 @@ Die Anfragen werden aufgebaut und nicht gesendet. Es gibt keinen Zugriff auf Int
 ```powershell
 Import-Module ./code/AppInventory.psm1
 $rows = @(
-    [pscustomobject]@{ DeviceId = 'd1'; Name = 'Lab Viewer'; Publisher = 'Contoso Software'; Version = '1.9.4' }
-    [pscustomobject]@{ DeviceId = 'd2'; Name = 'Lab Viewer'; Publisher = 'Contoso Software'; Version = '2.1.0' }
+    [pscustomobject]@{ DeviceId = 'd1'; Name = 'Sample Viewer'; Publisher = 'Contoso Software'; Version = '1.9.4' }
+    [pscustomobject]@{ DeviceId = 'd2'; Name = 'Sample Viewer'; Publisher = 'Contoso Software'; Version = '2.1.0' }
 )
-$catalog = @{ 'contoso software|lab viewer' = @{ MinimumVersion = '2.0'; Installer = 'viewer-setup.exe'; SilentSwitch = '/quiet' } }
+$catalog = @{ 'contoso software|sample viewer' = @{ MinimumVersion = '2.0'; Installer = 'viewer-setup.exe'; SilentSwitch = '/quiet' } }
 Get-AppUpdateStatus -Inventory (Merge-AppInventory -Rows $rows) -Catalog $catalog
 ```

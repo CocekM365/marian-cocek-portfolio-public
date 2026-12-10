@@ -1,6 +1,6 @@
 #requires -Version 5.1
 <#
-    AutopilotRename: lab version of the serial-number based device rename used as a Win32 app.
+    AutopilotRename: reference version of the serial-number based device rename used as a Win32 app.
 
     Source text is kept ASCII on purpose: Intune runs the script with Windows PowerShell 5.1,
     which reads UTF-8 without BOM as ANSI. Generated CSV files are written UTF-8 WITH BOM.

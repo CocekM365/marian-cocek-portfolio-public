@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-Two separate parts: a read-only acceptance check per stage and an action that requests an ADE sync and reads back. The lab covers the route through reset and re-enrollment.
+For new Apple devices, management through Apple Business Manager and Intune is already in operation, and existing devices follow step by step. This folder shows the logic for the move as a reference implementation with neutral test data in PowerShell 7 and Pester. It has two separate parts: a read-only acceptance check per stage and an action that requests an ADE sync and reads back. It covers the route through reset and re-enrollment.
 
 ## Two parts, kept apart
 
@@ -49,14 +47,14 @@ flowchart LR
 
 ## Permissions
 
-In this version the sync needs DeviceManagementServiceConfig.ReadWrite.All. That is far-reaching, because it allows write access to the enrollment configuration and with it to more than the sync. I do not know a narrower permission for exactly this action and did not verify one. Whoever needs the action should assign it to an app registration of its own that serves only that purpose and not give the permission to the audit. The acceptance itself needs no permission, because it queries nothing.
+In this version the sync needs DeviceManagementServiceConfig.ReadWrite.All. That is far-reaching, because it allows write access to the enrollment configuration and with it to more than the sync. The action therefore runs in an app registration of its own that serves only this purpose and stays separate from the audit. The acceptance itself needs no permission, because it queries nothing.
 
 ## Limits
 
-14 Pester tests run with a replaced Graph transport under PowerShell 7 on Linux. An acceptance against the real Graph API was not carried out. The lab covers reset and re-enrollment. Whether a switch without a reset is possible or faster was not investigated.
+14 Pester tests run with a replaced Graph transport under PowerShell 7 on Linux. An acceptance against the real Graph API was not carried out. It covers reset and re-enrollment. A switch without a reset is not part of this implementation.
 
 ```powershell
 Import-Module ./code/AppleMigration.psm1
-$device = [pscustomobject]@{ Device = 'IPAD-LAB01'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; Compliant = 'Pass'; SsoVerified = 'Fail' }
+$device = [pscustomobject]@{ Device = 'IPAD-TEST01'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; Compliant = 'Pass'; SsoVerified = 'Fail' }
 Get-MigrationAcceptance -Device $device | Format-List Device, Result, FirstOpenStage
 ```

@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Ein Abgleich vergleicht eine führende Liste mit einer Zielliste und überträgt Änderungen erst nach Prüfung. Dazu kommt ein Bereinigungsplan für eine Transferbibliothek mit Ablaufdatum.
+Referenzimplementierung für einen SharePoint-Listenabgleich und die Bereinigung einer Transferbibliothek, umgesetzt in PowerShell 7 mit Pester und neutralen Testdaten. Der Abgleich vergleicht eine führende Liste mit einer Zielliste und überträgt Änderungen erst nach Prüfung. Für die Transferbibliothek entsteht ein Bereinigungsplan nach Ablaufdatum.
 
 ## Abgleich
 
@@ -49,12 +47,12 @@ Der Vergleich läuft über eine Schlüsselspalte ohne Beachtung der Groß- und K
 
 ## Grenzen und Ausführen
 
-14 Pester-Tests mit synthetischen Listen unter PowerShell 7 auf Linux. Kein Zugriff auf SharePoint.
+14 Pester-Tests mit Beispiellisten unter PowerShell 7 auf Linux. Kein Zugriff auf SharePoint.
 
 ```powershell
 Import-Module ./code/ListSync.psm1
-$source = @([pscustomobject]@{ Code = 'A01'; Title = 'Lab Unit North'; Manager = 'user01@contoso.com' })
-$target = @([pscustomobject]@{ Id = 1; Code = 'a01'; Title = 'Lab Unit Nord'; Manager = 'user01@contoso.com' })
+$source = @([pscustomobject]@{ Code = 'A01'; Title = 'Sample Unit North'; Manager = 'user01@contoso.com' })
+$target = @([pscustomobject]@{ Id = 1; Code = 'a01'; Title = 'Sample Unit Nord'; Manager = 'user01@contoso.com' })
 $plan = Compare-ListItem -Source $source -Target $target -Key 'Code' -Fields 'Title', 'Manager'
 $plan | Format-Table Key, Action, Changes
 ```

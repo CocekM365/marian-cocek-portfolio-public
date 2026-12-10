@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-Export and block list tools for Exchange Online with paging, dry run and protection of own domains.
+The export and diagnostic scripts for spam and quarantine are in operational use. This folder shows the export and block list tools for Exchange Online in a generic form with neutral test data, built in PowerShell 7 with Pester: paging, dry run and protection of own domains.
 
 ## Export with windows and pages
 
@@ -49,7 +47,7 @@ Target paths are resolved to absolute paths before writing, so a run from any wo
 
 ## Limits
 
-20 Pester tests with replaced queries under PowerShell 7 on Linux. No run against Exchange Online. `-Apply` was not verified against a tenant. The diagnosis of outbound blocks is not part of the lab.
+20 Pester tests with replaced queries under PowerShell 7 on Linux. No run against Exchange Online. `-Apply` was not verified against a tenant. The diagnosis of outbound blocks is not part of this folder.
 
 ```powershell
 Import-Module ./code/ExchangeHygiene.psm1

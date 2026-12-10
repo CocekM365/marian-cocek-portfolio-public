@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-A checker for a roadmap of security measures on an E3 licence baseline. Every measure carries current state, target, licence, pilot, rollout and control point. A measure without an available licence may only be Idea or Planned.
+Checker for a roadmap of security measures on a Microsoft 365 E3 licence baseline, built as a reference implementation in PowerShell 7 with Pester and neutral test data. Every measure carries current state, target, licence, pilot, rollout and control point. A measure without an available licence may only be Idea or Planned.
 
 ## Stages
 

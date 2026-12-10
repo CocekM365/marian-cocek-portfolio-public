@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    AppInventory: lab version of an application inventory with update detection.
+    AppInventory: reference version of an application inventory with update detection.
 
     Decisions:
       - names are normalised for grouping, the original text is kept for the report

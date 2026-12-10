@@ -89,29 +89,29 @@ Describe 'Function run.ps1 (real entry point with stubbed bindings)' {
         if (-not ('HttpResponseContext' -as [type])) {
             Add-Type -TypeDefinition 'public class HttpResponseContext { public int StatusCode; public object Body; }'
         }
-        function global:Push-OutputBinding { param([string]$Name, $Value) $global:LabBindings[$Name] = $Value }
+        function global:Push-OutputBinding { param([string]$Name, $Value) $global:SampleBindings[$Name] = $Value }
     }
-    BeforeEach { $global:LabBindings = @{} }
+    BeforeEach { $global:SampleBindings = @{} }
     AfterAll {
         Remove-Item function:global:Push-OutputBinding -ErrorAction SilentlyContinue
-        Remove-Variable -Name LabBindings -Scope Global -ErrorAction SilentlyContinue
+        Remove-Variable -Name SampleBindings -Scope Global -ErrorAction SilentlyContinue
     }
 
     It 'queues a valid request and answers 202' {
         & $runPath -Request ([pscustomobject]@{ Body = ($valid | ConvertTo-Json) }) -TriggerMetadata @{}
-        $global:LabBindings['Response'].StatusCode | Should -Be 202
-        ($global:LabBindings['ProvisioningQueue'] | ConvertFrom-Json).plan.Alias | Should -Be 'p-2026-014-bueroumzug-sued'
+        $global:SampleBindings['Response'].StatusCode | Should -Be 202
+        ($global:SampleBindings['ProvisioningQueue'] | ConvertFrom-Json).plan.Alias | Should -Be 'p-2026-014-bueroumzug-sued'
     }
 
     It 'answers 400 and queues nothing for an invalid request' {
         $bad = $valid.PSObject.Copy(); $bad.Owners = @()
         & $runPath -Request ([pscustomobject]@{ Body = ($bad | ConvertTo-Json) }) -TriggerMetadata @{}
-        $global:LabBindings['Response'].StatusCode | Should -Be 400
-        $global:LabBindings.ContainsKey('ProvisioningQueue') | Should -BeFalse
+        $global:SampleBindings['Response'].StatusCode | Should -Be 400
+        $global:SampleBindings.ContainsKey('ProvisioningQueue') | Should -BeFalse
     }
 
     It 'answers 400 for a body that is not JSON' {
         & $runPath -Request ([pscustomobject]@{ Body = 'not json' }) -TriggerMetadata @{}
-        $global:LabBindings['Response'].StatusCode | Should -Be 400
+        $global:SampleBindings['Response'].StatusCode | Should -Be 400
     }
 }

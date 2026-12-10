@@ -5,13 +5,13 @@ BeforeAll {
     New-Item -ItemType Directory -Path (Join-Path $script:share 'users') -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $script:share 'old') -Force | Out-Null
 
-    Set-Content -LiteralPath (Join-Path $share 'users/Get-LabUser.ps1') -Value 'param([string]$Upn) Get-MgUser -UserId $Upn'
-    Set-Content -LiteralPath (Join-Path $share 'users/Get-LabUser.Tests.ps1') -Value "Describe 'x' { It 'y' { 1 | Should -Be 1 } }"
-    Set-Content -LiteralPath (Join-Path $share 'users/Get-LabGroup.ps1') -Value 'Get-MgGroup -All'
+    Set-Content -LiteralPath (Join-Path $share 'users/Get-SampleUser.ps1') -Value 'param([string]$Upn) Get-MgUser -UserId $Upn'
+    Set-Content -LiteralPath (Join-Path $share 'users/Get-SampleUser.Tests.ps1') -Value "Describe 'x' { It 'y' { 1 | Should -Be 1 } }"
+    Set-Content -LiteralPath (Join-Path $share 'users/Get-SampleGroup.ps1') -Value 'Get-MgGroup -All'
     Set-Content -LiteralPath (Join-Path $share 'old/Legacy.ps1') -Value "Import-Module MSOnline`nConnect-MsolService`nGet-MsolUser -All"
     Set-Content -LiteralPath (Join-Path $share 'old/Broken.ps1') -Value 'try { Get-Date '
-    Set-Content -LiteralPath (Join-Path $share 'old/Secret.ps1') -Value ('$labPassword = ' + "'" + 'NotARealOne1' + "'")
-    Set-Content -LiteralPath (Join-Path $share 'old/Get-LabGroup-Copy.ps1') -Value 'Get-MgGroup -All'
+    Set-Content -LiteralPath (Join-Path $share 'old/Secret.ps1') -Value ('$samplePassword = ' + "'" + 'NotARealOne1' + "'")
+    Set-Content -LiteralPath (Join-Path $share 'old/Get-SampleGroup-Copy.ps1') -Value 'Get-MgGroup -All'
 }
 
 AfterAll {
@@ -24,13 +24,13 @@ Describe 'Get-ScriptInventory' {
 
     It 'lists scripts but not test files' {
         $inv | Should -HaveCount 6
-        $inv.RelativePath | Should -Not -Contain 'users/Get-LabUser.Tests.ps1'
+        $inv.RelativePath | Should -Not -Contain 'users/Get-SampleUser.Tests.ps1'
     }
     It 'marks a script with tests as Ready' {
-        ($inv | Where-Object RelativePath -EQ 'users/Get-LabUser.ps1').Status | Should -Be 'Ready'
+        ($inv | Where-Object RelativePath -EQ 'users/Get-SampleUser.ps1').Status | Should -Be 'Ready'
     }
     It 'asks for tests where none exist' {
-        ($inv | Where-Object RelativePath -EQ 'users/Get-LabGroup.ps1').Status | Should -Be 'Ready: add tests'
+        ($inv | Where-Object RelativePath -EQ 'users/Get-SampleGroup.ps1').Status | Should -Be 'Ready: add tests'
     }
     It 'does not count a test with the same name in another folder' {
         $dir = Join-Path ([IO.Path]::GetTempPath()) ('share-' + [guid]::NewGuid().ToString('N'))
@@ -73,6 +73,6 @@ Describe 'Get-InventorySummary' {
         $s.Blocked | Should -Be 2
         $s.Modernise | Should -Be 1
         $s.DuplicateGroups | Should -HaveCount 1
-        ($s.DuplicateGroups[0] | Sort-Object) | Should -Be @('old/Get-LabGroup-Copy.ps1', 'users/Get-LabGroup.ps1')
+        ($s.DuplicateGroups[0] | Sort-Object) | Should -Be @('old/Get-SampleGroup-Copy.ps1', 'users/Get-SampleGroup.ps1')
     }
 }

@@ -4,7 +4,7 @@
 
 This area turns my study notes and lab experience into an original, maintainable knowledge base for Microsoft endpoint management, Microsoft 365 administration, identity, security, and Windows Server hybrid infrastructure.
 
-Last reviewed: 12 October 2026  
+Last reviewed: 10 December 2026  
 Important: Certification status and exam objectives change. Verify the official Microsoft Learn page before planning an exam.
 
 ## Start here
@@ -18,10 +18,10 @@ Important: Certification status and exam objectives change. Verify the official 
 
 ## Certification status at review date
 
-| Exam | Status on 12 Oct 2026 | How this repository uses the material |
+| Exam | Status on 10 Dec 2026 | How this repository uses the material |
 |---|---|---|
 | MD-102 | Active, use the current official Skills Measured guide | Primary current certification track |
-| MS-102 | Official English exam page lists 30 Nov 2026, localized guide wording may differ | Check the current exam booking page before planning, retain concepts as Microsoft 365 administration knowledge afterward |
+| MS-102 | Retired 30 Nov 2026 | Technical reference for Microsoft 365 administration, not an active exam plan |
 | AZ-800 | Retired 30 Sep 2026 | Technical reference for Windows Server hybrid infrastructure, not an active exam plan |
 | AZ-801 | Retired 30 Sep 2026 | Technical reference for security, resilience and recovery, not an active exam plan |
 
@@ -34,7 +34,7 @@ Official status and objectives:
 
 ## How the source material is handled
 
-The uploaded archives include course presentations, exercise sheets, lab instructions, sample tenant data, CSV files and reference notes. They are used to identify subjects and practical skills-not copied into this public repository. Published content is newly written and does not include original WBS branding, course slides, exercise PDFs, user lists, tenant data, original exam questions or answer keys.
+The course material behind these notes includes presentations, exercise sheets, lab instructions, sample tenant data, CSV files and reference notes. It was used to identify subjects and practical skills and is not copied into this public repository. Published content is newly written and does not include training provider branding, course slides, exercise PDFs, user lists, tenant data, original exam questions or answer keys.
 
 Some lab topics refer to older products or workflows. Those are marked as legacy and compared with current Microsoft Learn guidance before being used as recommendations.
 

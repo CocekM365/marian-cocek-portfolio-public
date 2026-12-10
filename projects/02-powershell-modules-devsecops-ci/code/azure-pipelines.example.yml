@@ -1,10 +1,10 @@
-# Lab example, CI only, no deployment stage.
+# Example pipeline, CI only, no deployment stage.
 # Pool, paths and module versions are placeholders and must be re-checked in a real repository.
 trigger: none   # start manually until CI is stable
 pr: none
 
 pool:
-  name: LAB-SELFHOSTED-POOL
+  name: SELFHOSTED-POOL-EXAMPLE
 
 variables:
   sourcePath: '$(Build.SourcesDirectory)/scripts'

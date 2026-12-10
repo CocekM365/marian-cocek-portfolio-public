@@ -1,8 +1,8 @@
 # [Projekttitel]
 
-> Status: [im Betrieb / im Einsatz / Plan / Lab / Konzept / …]  
-> Projekttyp: [Berufliche Erfahrung, anonymisiert / Lab / Konzept / Studium / …]  
-> Zeitraum: [MM/JJJJ, MM/JJJJ oder Lab-Fassung MM/JJJJ]  
+> Status: [Im Betrieb / Referenzfassung / Entwurf / Abgeschlossen]  
+> Projekttyp: [Berufliche Erfahrung, anonymisiert / Technische Referenzimplementierung / Architekturentwurf / Studium]  
+> Zeitraum: [MM/JJJJ bis MM/JJJJ oder Referenzfassung MM/JJJJ]  
 > Rolle: [Rolle]  
 > English version: [README.en.md](README.en.md)
 
@@ -24,9 +24,9 @@ flowchart LR
 
 | Zeitpunkt | Meilenstein |
 |---|---|
-| [MM/JJJJ oder Lab-Verlauf] | [Was in diesem Schritt entstanden ist] |
+| [MM/JJJJ oder Arbeitsschritt] | [Was in diesem Schritt entstanden ist] |
 
-Unbelegte Zeitangaben als Lab-Verlauf formulieren, nicht schätzen.
+Unbelegte Zeitangaben als Abfolge von Arbeitsschritten formulieren, nicht schätzen.
 
 ## Ergebnis und Lessons Learned
 
@@ -52,9 +52,9 @@ Beschreibe, was tatsächlich vorliegt. Keine unbelegten Ergebnisse.
 
 ```powershell
 Import-Module ./code/Modul.psm1
-# kurzes, mit synthetischen Daten lauffähiges Beispiel
+# kurzes, mit neutralen Testdaten lauffähiges Beispiel
 ```
 
 ## Grenzen der Veröffentlichung
 
-Nicht enthalten: Tenant-URLs, echte Organisationsnamen, Benutzerlisten, Zugangsdaten, interne Pfade oder Konfiguration. Labs verwenden synthetische Daten.
+Nicht enthalten: Tenant-URLs, echte Organisationsnamen, Benutzerlisten, Zugangsdaten, interne Pfade oder Konfiguration. Beispiele verwenden neutrale Testdaten.

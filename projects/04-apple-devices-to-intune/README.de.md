@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Zwei getrennte Teile: eine nur lesende Abnahmeprüfung je Stufe und eine Aktion, die einen ADE-Sync anfordert und nachliest. Das Lab bildet den Weg über Zurücksetzen und Re-Enrollment ab.
+Für neue Apple-Geräte läuft die Verwaltung über Apple Business Manager und Intune bereits im Betrieb, bestehende Geräte folgen schrittweise. Dieser Ordner zeigt die Logik für die Umstellung als Referenzimplementierung mit neutralen Testdaten in PowerShell 7 und Pester. Sie besteht aus zwei getrennten Teilen: einer nur lesenden Abnahmeprüfung je Stufe und einer Aktion, die einen ADE-Sync anfordert und nachliest. Abgebildet ist der Weg über Zurücksetzen und Re-Enrollment.
 
 ## Zwei Teile, getrennt
 
@@ -49,14 +47,14 @@ flowchart LR
 
 ## Berechtigungen
 
-Der Sync braucht in dieser Fassung DeviceManagementServiceConfig.ReadWrite.All. Das ist weitreichend, denn es erlaubt Schreibzugriff auf die Registrierungskonfiguration und damit auf mehr als den Sync. Ein engeres Recht für genau diese Aktion kenne ich nicht und habe es nicht geprüft. Wer die Aktion braucht, sollte sie einer eigenen App-Registrierung zuweisen, die nur dafür dient, und das Recht nicht dem Audit geben. Die Abnahme selbst braucht keine Berechtigung, weil sie nichts abruft.
+Der Sync braucht in dieser Fassung DeviceManagementServiceConfig.ReadWrite.All. Das ist weitreichend, denn es erlaubt Schreibzugriff auf die Registrierungskonfiguration und damit auf mehr als den Sync. Die Aktion läuft deshalb in einer eigenen App-Registrierung, die nur dafür dient und getrennt vom Audit bleibt. Die Abnahme selbst braucht keine Berechtigung, weil sie nichts abruft.
 
 ## Grenzen
 
-14 Pester-Tests laufen mit ersetztem Graph-Transport unter PowerShell 7 auf Linux. Eine Abnahme gegen die echte Graph-API wurde nicht durchgeführt. Das Lab deckt Zurücksetzen und Re-Enrollment ab. Ob ein Wechsel ohne Zurücksetzen möglich oder schneller ist, wurde nicht untersucht.
+14 Pester-Tests laufen mit ersetztem Graph-Transport unter PowerShell 7 auf Linux. Eine Abnahme gegen die echte Graph-API wurde nicht durchgeführt. Abgedeckt sind Zurücksetzen und Re-Enrollment. Ein Wechsel ohne Zurücksetzen ist nicht Teil dieser Umsetzung.
 
 ```powershell
 Import-Module ./code/AppleMigration.psm1
-$device = [pscustomobject]@{ Device = 'IPAD-LAB01'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; Compliant = 'Pass'; SsoVerified = 'Fail' }
+$device = [pscustomobject]@{ Device = 'IPAD-TEST01'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; Compliant = 'Pass'; SsoVerified = 'Fail' }
 Get-MigrationAcceptance -Device $device | Format-List Device, Result, FirstOpenStage
 ```

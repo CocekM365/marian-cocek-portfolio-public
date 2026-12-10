@@ -3,7 +3,7 @@
 Ziel: Überlappende Lernziele aus MD-102, MS-102, AZ-800 und AZ-801 zu einem zusammenhängenden technischen Lernpfad verbinden. Im Mittelpunkt stehen nachweisbare Kompetenzen, nicht das Auswendiglernen von Fragenkatalogen.
 
 Geprüft am: 12. Oktober 2026  
-Status: AZ-800 und AZ-801 wurden am 30. September 2026 eingestellt. Microsoft nennt für MS-102 den 30. November 2026 als Einstellungsdatum. MD-102 ist der primäre aktive Prüfungspfad dieses Plans. Den aktuellen Status immer in Microsoft Learn bestätigen.
+Status: AZ-800 und AZ-801 wurden am 30. September 2026 eingestellt. MS-102 wurde am 30. November 2026 eingestellt. MD-102 ist der primäre aktive Prüfungspfad dieses Plans. Den aktuellen Status immer in Microsoft Learn bestätigen.
 
 ## Roadmap auf einen Blick
 
@@ -32,9 +32,9 @@ Bearbeite die Themen in dieser Reihenfolge:
 5. Defender, BitLocker, Updateverwaltung und Sicherheitsbaselines.
 6. Graph/PowerShell, Berichte, Endpoint Analytics und proaktive Remediation.
 
-### Priorität B: Übergangspfad MS-102
+### Priorität B: Wissensarchiv MS-102
 
-Der offizielle [MS-102-Lernleitfaden](https://learn.microsoft.com/de-de/credentials/certifications/resources/study-guides/ms-102) behandelt Tenant-Administration, Entra-Identität/Zugriff, Defender XDR und Purview. Wenn die Prüfung nicht vor dem angekündigten Einstellungsdatum geplant ist, behalte den Lernpfad bei, beschreibe MS-102 nach dem 30. November 2026 jedoch nicht als zukünftiges Prüfungsziel. Prüfe aktuelle Microsoft-Hinweise zu einer Nachfolge-Zertifizierung, statt automatisch von einem direkten Ersatz auszugehen.
+Der offizielle [MS-102-Lernleitfaden](https://learn.microsoft.com/de-de/credentials/certifications/resources/study-guides/ms-102) behandelt Tenant-Administration, Entra-Identität/Zugriff, Defender XDR und Purview. Die Prüfung ist seit dem 30. November 2026 eingestellt. Der Lernpfad bleibt als Wissensbasis für die Microsoft-365-Administration erhalten. Prüfe aktuelle Microsoft-Hinweise zu einer Nachfolge-Zertifizierung, statt automatisch von einem direkten Ersatz auszugehen.
 
 ### Priorität C: Wissensarchiv Windows Server Hybrid
 

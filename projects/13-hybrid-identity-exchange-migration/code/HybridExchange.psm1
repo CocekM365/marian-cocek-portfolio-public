@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    HybridExchange: lab version of checks for Exchange hybrid mailbox moves.
+    HybridExchange: reference version of checks for Exchange hybrid mailbox moves.
 
       Test-AutodiscoverScp      stale or conflicting Autodiscover SCP entries in Active Directory
       New-MigrationBatchPlan    mailboxes that share permissions land in the same batch

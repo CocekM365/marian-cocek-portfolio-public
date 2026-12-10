@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Ein Prüfwerkzeug für eine Roadmap von Sicherheitsmaßnahmen auf Basis der E3-Lizenz. Jede Maßnahme trägt Ist, Ziel, Lizenz, Pilot, Rollout und Kontrollpunkt. Eine Maßnahme ohne vorhandene Lizenz darf nur Idea oder Planned sein.
+Prüfwerkzeug für eine Roadmap von Sicherheitsmaßnahmen auf Basis von Microsoft 365 E3, als Referenzimplementierung in PowerShell 7 mit Pester und neutralen Testdaten. Jede Maßnahme trägt Ist, Ziel, Lizenz, Pilot, Rollout und Kontrollpunkt. Eine Maßnahme ohne vorhandene Lizenz darf nur Idea oder Planned sein.
 
 ## Stufen
 
@@ -42,7 +40,7 @@ flowchart LR
 
 Die Tabelle ist eine Arbeitsgrundlage und keine Lizenzberatung. Lizenzumfang und Bereitstellung ändern sich, deshalb vor jeder Entscheidung die aktuelle Microsoft-Dokumentation und den eigenen Tenant prüfen (Quellen unten).
 
-| Baustein | Referenz Microsoft 365 E3 | Darüber hinaus (E5 oder Add-on) | Hinweis |
+| Baustein | Referenz Microsoft 365 E3 | Zusätzlich (E5 oder Add-on) | Hinweis |
 |---|---|---|---|
 | Intune | Plan 1 | Erweiterungen laut Microsoft-Ankündigung für E3 und E5 | Umfang und Zeitpunkt der Bereitstellung im Tenant prüfen |
 | Entra ID | P1 mit Conditional Access und Authentifizierungsstärken | P2 mit risikobasiertem Conditional Access, ID Protection, PIM | Access Reviews je nach Paket prüfen |

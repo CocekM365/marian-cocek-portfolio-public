@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Ein Antrag erzeugt einen geordneten Plan für Site, Team, Bibliotheken und Freigaberegeln. Die Lab-Fassung zeigt Validierung, Planung und den HTTP-Einstieg einer Azure Function. Die Ausführung der Schritte ist nicht Teil des Codes.
+Architekturkonzept mit Referenzcode für SharePoint-Sites und Teams per Antrag, umgesetzt in PowerShell 7 mit Pester und neutralen Testdaten. Ein Antrag erzeugt einen geordneten Plan für Site, Team, Bibliotheken und Freigaberegeln. Der Code zeigt Validierung, Planung und den HTTP-Einstieg einer Azure Function. Die Ausführung der Schritte ist nicht Teil des Codes.
 
 ## Ablauf
 
@@ -43,7 +41,7 @@ Der Plan benutzt einen Alias, der aus Projektnummer und Titel abgeleitet wird (U
 ## Berechtigungen und Trade-offs
 
 - Die Function enthält kein Geheimnis und läuft mit einer Managed Identity.
-- Die Rechte dieser Identität sind der heikle Teil. Ein Recht wie Group.ReadWrite.All wäre breit. Sites.Selected begrenzt den Zugriff auf SharePoint auf einzelne Sites. Das Lab legt keine Rechte fest.
+- Die Rechte dieser Identität sind der heikle Teil. Ein Recht wie Group.ReadWrite.All wäre breit. Sites.Selected begrenzt den Zugriff auf SharePoint auf einzelne Sites. Der Referenzcode legt keine Rechte fest.
 - Die Vorlage bestimmt die Freigaben. Ohne Gäste in der Vorlage lässt der Plan keinen Antrag mit Gästen durch. Die Site darf strenger sein als der Mandant und nicht freizügiger.
 - Annahme und Ausführung getrennt: Die Antwort bleibt schnell, dafür braucht es eine Queue und einen Worker.
 - Mindestens zwei Besitzer, damit eine Site nicht verwaist, wenn einer geht.
@@ -55,7 +53,7 @@ Der Plan benutzt einen Alias, der aus Projektnummer und Titel abgeleitet wird (U
 ```powershell
 Import-Module ./code/Provisioning.psm1
 $request = [pscustomobject]@{
-    Template = 'project'; Title = 'Lab Project'; ProjectNumber = 'P-2026-014'
+    Template = 'project'; Title = 'Sample Project'; ProjectNumber = 'P-2026-014'
     Owners = @('owner1@contoso.com', 'owner2@contoso.com'); AllowGuests = $true; RequestedBy = 'requester@contoso.com'
 }
 Test-ProvisioningRequest -Request $request

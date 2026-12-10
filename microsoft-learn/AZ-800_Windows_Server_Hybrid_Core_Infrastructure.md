@@ -75,7 +75,7 @@ Use a lab-specific search base and export only synthetic data. Example command s
     Get-ADComputer -Filter * -SearchBase "OU=Lab,DC=example,DC=invalid" |
         Select-Object Name, Enabled, DistinguishedName
 
-Replace the example search base with the OU in your own isolated lab. Never copy course-domain strings such as wbstraining.internal into production automation.
+Replace the example search base with the OU in your own isolated lab. Never copy course domain names into production automation.
 
 ## Completion checklist
 

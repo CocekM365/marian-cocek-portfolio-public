@@ -5,26 +5,26 @@
 
 SerialNumber ComputerName Action Source
 ------------ ------------ ------ ------
-LAB-SN-001   PC-0001      Keep   CSV
-LAB-SN-002   PC-0002      Keep   CSV
-LAB-SN-003   PC-0003      Keep   CSV
-LAB-SN-004   PC-0008      New    Next free number
-LAB-SN-005   PC-0005      Adopt  Entra ID
-LAB-SN-006   PC-0009      New    Next free number
-LAB-SN-007   PC-0007      Adopt  Intune
-LAB-SN-008   PC-0010      New    Next free number
+SN-TEST-001  PC-0001      Keep   CSV
+SN-TEST-002  PC-0002      Keep   CSV
+SN-TEST-003  PC-0003      Keep   CSV
+SN-TEST-004  PC-0008      New    Next free number
+SN-TEST-005  PC-0005      Adopt  Entra ID
+SN-TEST-006  PC-0009      New    Next free number
+SN-TEST-007  PC-0007      Adopt  Intune
+SN-TEST-008  PC-0010      New    Next free number
 
 3. Apply, existing lines stay and new rows are appended
 Rows added: 5, backup written: True
 SerialNumber,ComputerName
-LAB-SN-001,PC-0001
-LAB-SN-002,PC-0002
-LAB-SN-003,PC-0003
-LAB-SN-004,PC-0008
-LAB-SN-005,PC-0005
-LAB-SN-006,PC-0009
-LAB-SN-007,PC-0007
-LAB-SN-008,PC-0010
+SN-TEST-001,PC-0001
+SN-TEST-002,PC-0002
+SN-TEST-003,PC-0003
+SN-TEST-004,PC-0008
+SN-TEST-005,PC-0005
+SN-TEST-006,PC-0009
+SN-TEST-007,PC-0007
+SN-TEST-008,PC-0010
 
 4. Second run on the same data changes nothing
 Rows to add: 0

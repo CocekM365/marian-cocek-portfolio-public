@@ -2,9 +2,7 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester.
-
-Eine Zustandsmaschine für Dokumente mit Pflichtmetadaten, Vier-Augen-Prinzip und Protokoll je Übergang.
+Referenzimplementierung einer Zustandsmaschine für Dokumentfreigaben mit Pflichtmetadaten, Vier-Augen-Prinzip und Protokoll je Übergang, umgesetzt in PowerShell 7 mit Pester und neutralen Testdaten.
 
 ## Zustände
 
@@ -52,7 +50,7 @@ Der Code entscheidet nur über Übergänge. Wer die Identität des Aufrufers lie
 ```powershell
 Import-Module ./code/DocumentApproval.psm1
 $doc = [pscustomobject]@{
-    Id = 'DOC-001'; Title = 'Lab procedure'; DocumentType = 'Procedure'; Owner = 'owner@contoso.com'
+    Id = 'DOC-001'; Title = 'Sample procedure'; DocumentType = 'Procedure'; Owner = 'owner@contoso.com'
     ReviewDate = '2027-06-30'; Author = 'author@contoso.com'; LastEditor = 'author@contoso.com'
     State = 'Draft'; MajorVersion = 0; MinorVersion = 3
 }

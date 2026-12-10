@@ -2,21 +2,11 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7, Pester, PSScriptAnalyzer, GitHub Actions.
+Technische Umsetzung eines Release-Gates für eine PowerShell-Skriptsammlung. Im Betrieb ist eine CI dieser Art für Skripte mit Microsoft Graph im Einsatz, eine Deployment-Stufe gehört nicht dazu. Dieser Ordner zeigt das Gate als Referenzimplementierung mit neutralen Beispielskripten. Werkzeuge: PowerShell 7, Pester, PSScriptAnalyzer und GitHub Actions.
 
-## Kurzbeschreibung
+## Wie ein Skript freigegeben wird
 
-Eine Pipeline prüft PowerShell-Skripte vor der Freigabe. Ein statisches Gate beanstandet erkannte schreibende Graph-Aufrufe, solange das Skript nicht einzeln auf der Allowlist steht. Das Freigabeartefakt entsteht nur bei grünem Gate. Zwei Beispiele liegen bei, ein grünes Skript mit lesendem Aufruf und ein rotes mit schreibendem.
-
-## Umfang und Grenzen
-
-- Im Repository: Secret-Scan, AST-Erkennung schreibender Graph-Aufrufe, Release-Gate mit Allowlist, CI-Einstieg `Invoke-CiGate.ps1`, Workflow-Datei, Beispielpipeline für Azure DevOps.
-- Das Gate ist eine Qualitätsschranke gegen bekannte Muster und keine Laufzeitkontrolle. Es verhindert nicht, dass jemand außerhalb der Pipeline ein Skript ausführt.
-- Erkannt werden Graph-Befehle außer `Get-Mg*` und reinen Sitzungsbefehlen sowie `Invoke-MgGraphRequest` mit anderer Methode als GET oder mit nicht auflösbarer Methode.
-- Nicht abgedeckt, soweit die Tests es zeigen: direkte REST-Aufrufe ohne Graph-Modul, Aufrufe per Reflection, Skripte, die weiteren Code nachladen.
-- Die Allowlist bindet an den Pfad und nicht an den Inhalt. Ein freigegebenes Skript bleibt nach einer Änderung freigegeben. Ein Hash in der Allowlist wäre die nächste Stufe und ist nicht umgesetzt.
-
-## Ansatz
+Jede Änderung an den Skripten läuft durch Pester, PSScriptAnalyzer und einen Secret-Scan. Parallel sucht ein statisches Gate im Syntaxbaum nach schreibenden Graph-Aufrufen. Findet es einen, bleibt der Lauf rot, solange das Skript nicht einzeln auf der Allowlist steht. Das Freigabeartefakt entsteht nur bei grünem Gate.
 
 ```mermaid
 flowchart LR
@@ -54,49 +44,56 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Entscheidungen
+## Regeln im Gate
 
-- Schreiben ist gesperrt, bis das Gegenteil belegt ist. Die Allowlist ist im Beispiel leer.
-- Konservativ einstufen. Lässt sich ein Graph-Aufruf nicht sicher als lesend einordnen, gilt er als schreibend.
-- Ein leerer Testlauf ist rot. Findet die Pipeline keine Tests, hat sie nichts bewiesen.
-- Getrennte Artefakte. CI-Diagnostics beschreibt den Lauf, CI-Approved enthält die freigegebenen Skripte. Ein alter Stand von CI-Approved wird vor jedem Lauf gelöscht.
-- AST statt Textsuche. Ein Schreibbefehl im Kommentar oder in einer Zeichenkette löst nichts aus.
-- Ein fehlender PSScriptAnalyzer hält das Gate rot.
+Schreibende Skripte sind gesperrt, bis ein Review sie einzeln freigibt. Im Beispiel ist die Allowlist deshalb leer. Lässt sich ein Graph-Aufruf nicht sicher als lesend einordnen, stuft das Gate ihn als schreibend ein.
 
-Definition of Done für ein schreibendes Skript: benannter Verantwortlicher, fachliche Tests (Normalfall, Fehlerfall, leere Liste), minimale Graph-Berechtigungen, nichtinteraktive Anmeldung, `SupportsShouldProcess` mit `-WhatIf`, Rücknahmeweg, ein zweites Review.
+Ein Lauf ohne Tests gilt als rot. Fehlt PSScriptAnalyzer, bleibt das Gate ebenfalls rot. Die Suche arbeitet auf dem AST statt auf dem Text, damit ein Schreibbefehl in einem Kommentar oder einer Zeichenkette nichts auslöst.
 
-## Berechtigungen und Trade-offs
+CI-Diagnostics beschreibt den Lauf, CI-Approved enthält nur die freigegebenen Skripte. Ein alter Stand von CI-Approved wird vor jedem Lauf gelöscht, damit nach einem roten Lauf kein veraltetes Artefakt liegen bleibt.
 
-| Entscheidung | Grund | Preis |
+Bevor ein schreibendes Skript auf die Allowlist kommt, braucht es einen benannten Verantwortlichen, fachliche Tests für Normalfall, Fehlerfall und leere Liste, minimale Graph-Berechtigungen, eine nichtinteraktive Anmeldung, `SupportsShouldProcess` mit `-WhatIf`, einen Rücknahmeweg und ein zweites Review.
+
+## Abwägungen
+
+| Entscheidung | Grund | Folge |
 |---|---|---|
 | Pipeline ohne Schreibrechte auf Ziele | Die CI soll prüfen und nicht verändern | Die Ausführung der Skripte liegt außerhalb der Pipeline |
 | Allowlist je Pfad | Einzelreview ist nachvollziehbar | Änderungen an einem freigegebenen Skript brauchen einen Prozess, der sie erneut prüft |
 | Hosted Runner im Workflow, Self-hosted im Azure-Beispiel | Der Workflow läuft ohne eigene Infrastruktur | Ein Self-hosted Agent braucht eine eigene Dienstidentität und darf keine produktiven Geheimnisse für ungeprüfte Änderungen bekommen |
-| Konservative Erkennung | Lieber ein Fehlalarm als ein übersehener Schreibaufruf | Mehr manuelle Freigaben |
+| Konservative Erkennung | Ein Fehlalarm ist leichter zu klären als ein übersehener Schreibaufruf | Mehr manuelle Freigaben |
 
-## Beispiele: grün und rot
+## Was das Gate nicht leistet
 
-`code/examples/scripts-green` enthält `Get-LabUserReport.ps1` mit einem lesenden Aufruf. `code/examples/scripts-red` enthält `New-LabUser.ps1` mit einem schreibenden Aufruf.
+Das Gate ist eine Qualitätsschranke gegen bekannte Muster und keine Laufzeitkontrolle. Es verhindert nicht, dass jemand ein Skript außerhalb der Pipeline ausführt.
+
+Erkannt werden Graph-Befehle außer `Get-Mg*` und reinen Sitzungsbefehlen sowie `Invoke-MgGraphRequest` mit einer anderen Methode als GET oder mit einer Methode, die sich nicht auflösen lässt. Direkte REST-Aufrufe ohne Graph-Modul, Aufrufe per Reflection und Skripte, die weiteren Code nachladen, erkennt es nach dem Stand der Tests nicht.
+
+Die Allowlist bindet an den Pfad und nicht an den Inhalt. Ein freigegebenes Skript bleibt deshalb auch nach einer Änderung freigegeben. Ein Hash in der Allowlist wäre die nächste Stufe und ist nicht umgesetzt.
+
+## Grünes und rotes Beispiel
+
+`code/examples/scripts-green` enthält `Get-SampleUserReport.ps1` mit einem lesenden Aufruf. `code/examples/scripts-red` enthält `New-SampleUser.ps1` mit einem schreibenden Aufruf.
 
 ```text
 Gate green: CI-Approved published.
 
 Gate red: CI-Approved NOT published.
-  - Graph write script not individually approved: New-LabUser.ps1
+  - Graph write script not individually approved: New-SampleUser.ps1
 ```
 
 Der rote Lauf schreibt trotzdem `CI-Diagnostics/gate-result.json` mit den Gründen, `CI-Approved` entsteht nicht.
 
-## Testmatrix
+## Tests
 
 | Ebene | Wie geprüft | Stand |
 |---|---|---|
-| Funktionen des Gates (Secret-Scan, AST, Release-Gate) | Pester mit synthetischen Skripten | 25 Tests im Projekt |
+| Funktionen des Gates (Secret-Scan, AST, Release-Gate) | Pester mit Beispielskripten | 25 Tests im Projekt |
 | CI-Einstieg | Test startet `Invoke-CiGate.ps1` echt und prüft beide Artefakte | grün |
 | Beispiele | Tests für den grünen und den roten Ordner | grün |
-| PowerShell 7 unter Linux | alle Tests | ja |
-| GitHub-Actions-Workflow | liegt als `.github/workflows/ci.yml` im Repository, Lauf siehe Actions-Reiter | wird mit dem ersten Push geprüft |
-| Azure DevOps | nur Beispieldatei, nicht ausgeführt | offen |
+| PowerShell 7 unter Linux | alle Tests | grün |
+| GitHub-Actions-Workflow | `.github/workflows/ci.yml` im Repository | läuft bei jedem Push, Status im Badge auf der Startseite |
+| Azure DevOps | nur Beispieldatei in diesem Repository | nicht ausgeführt |
 
 ## Ausführen
 

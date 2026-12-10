@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    M365ReadOnlyAudit: lab version of a read-only Microsoft 365 security audit on an E3 baseline.
+    M365ReadOnlyAudit: reference version of a read-only Microsoft 365 security audit on an E3 baseline.
 
     Rules of the audit:
       - read only: the module contains no writing cmdlet or request
@@ -108,7 +108,8 @@ function Test-SpfRecord {
     }
     $measure = Measure-SpfLookup -Record $Record -ResolveTxt $ResolveTxt
     $lookups = $measure.Lookups
-    $scope = if ($measure.Recursive) { 'DNS lookups in total' } else { 'DNS lookups in the record itself (nested includes not followed)' }
+    $noun = if ($lookups -eq 1) { 'DNS lookup' } else { 'DNS lookups' }
+    $scope = if ($measure.Recursive) { "$noun in total" } else { "$noun in the record itself (nested includes not followed)" }
     if ($lookups -gt 10) {
         return New-AuditFinding -Area 'Mail' -Check 'SPF' -Status 'Finding' -Severity 'High' -Detail "$lookups $scope (limit 10)"
     }

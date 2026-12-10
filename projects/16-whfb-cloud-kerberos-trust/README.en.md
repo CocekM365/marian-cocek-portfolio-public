@@ -2,20 +2,11 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7, Pester. The device state is a generated text in the format of dsregcmd, nothing is read on a device or in a tenant.
+Technical readiness check for Windows Hello for Business with cloud Kerberos trust on hybrid joined devices, built in PowerShell 7 with Pester. The device state is a generated text in the format of dsregcmd. Nothing is read on a device or in a tenant.
 
-## Summary
+## What the check answers
 
-Readiness check for Windows Hello for Business with cloud Kerberos trust on hybrid joined devices. The module reads the state from the text output of `dsregcmd /status`, evaluates device and tenant and summarises the rollout. Every item ends as OK, finding or not checkable.
-
-## Scope and limits
-
-- In the repository: dsregcmd parser, join type classification, per device evaluation (join, Hello container, primary refresh token, Kerberos tickets), evaluation of tenant facts, rollout summary.
-- Not in the repository: collecting the facts. Whether the Kerberos server object exists, which domain controllers run and which policy is assigned comes from the caller as a value. A missing value gives not checkable.
-- Minimum builds for Windows and domain controllers are not compared. They are listed in the Microsoft documentation on cloud Kerberos trust and can change.
-- The module reads and evaluates. It changes nothing on a device or in a tenant.
-
-## Approach
+Before cloud Kerberos trust is rolled out, it should be clear which devices are ready and why the others are not. The module reads the state from the text output of `dsregcmd /status`, evaluates device and tenant separately and summarises the rollout. Every item ends as OK, finding or not checkable.
 
 ```mermaid
 flowchart LR
@@ -58,32 +49,38 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Decisions
+## How tickets are rated
 
-- Missing lines stay unknown. A field that is not in the output becomes neither yes nor no.
-- The on-premises ticket depends on the network position. If it is missing while a cloud ticket exists, that is a finding only when the device is known to be on the corporate network. Outside or with an unknown position it is not checkable.
-- No cloud ticket is always a finding. The cause then lies with the server object, the policy or the token of the user.
-- Evaluate tenant and device separately. The rollout summary counts devices only.
-- A device with no finding and no not checkable item counts as ready. One not checkable item is enough to keep it out.
+A missing cloud ticket is always a finding. The cause then lies with the Kerberos server object, the policy or the token of the user.
 
-## Permissions and trade-offs
+The on-premises ticket depends on the network position. If it is missing while a cloud ticket exists, the module rates that as a finding only when the device is known to be on the corporate network. Outside or with an unknown position the item stays not checkable, because a test on the device cannot reliably guess the position.
 
-| Decision | Reason | Price |
+A field that is not in the output becomes neither yes nor no, it stays unknown. A device only counts as ready when it has neither a finding nor a not checkable item. The rollout summary counts devices only, and tenant facts are evaluated separately.
+
+## Trade-offs
+
+| Decision | Reason | Consequence |
 |---|---|---|
 | State from dsregcmd instead of the directory | The device knows its tickets, the directory does not | The output applies to the signed-in user and the moment of the call |
 | No write access | The check should be safe to repeat | Remediation stays manual or with another tool |
 | Tenant facts come from the caller | The queries need different rights depending on the source | The rights are the collector's business. Read access is enough, check the exact roles in the current documentation |
 | Network position as a parameter | A test on the device cannot guess it reliably | The caller has to know it or say that it does not |
 
-## Test matrix
+## Limits
 
-| Layer | How it is checked | State |
+The repository holds the dsregcmd parser, the join type classification, the per device evaluation (join, Hello container, primary refresh token, Kerberos tickets), the evaluation of tenant facts and the rollout summary.
+
+Collecting the facts is not included. Whether the Kerberos server object exists, which domain controllers run and which policy is assigned comes from the caller as a value. A missing value gives not checkable. The module does not compare minimum builds for Windows and domain controllers, they are listed in the Microsoft documentation on cloud Kerberos trust and can change. The module only reads and evaluates and changes nothing on a device or in a tenant.
+
+## Tests
+
+| Layer | How it is checked | Status |
 |---|---|---|
 | Parser, join type, device check, tenant check, summary | Pester with generated dsregcmd text | 14 tests in the project |
 | Unknown and missing fields | tests of their own | green |
 | Network position (known, unknown, outside) | tests of their own | green |
-| PowerShell 7 on Linux | all tests | yes |
-| Real devices, real tenant, Windows PowerShell 5.1 | not tested | open |
+| PowerShell 7 on Linux | all tests | green |
+| Real devices, real tenant, Windows PowerShell 5.1 | not part of this repository | not tested |
 
 ## Run it
 

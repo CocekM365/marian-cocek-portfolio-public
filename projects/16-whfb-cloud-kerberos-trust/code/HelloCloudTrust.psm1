@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-    HelloCloudTrust: lab version of a readiness check for Windows Hello for Business with
+    HelloCloudTrust: reference version of a readiness check for Windows Hello for Business with
     cloud Kerberos trust on hybrid joined devices.
 
     Decisions:

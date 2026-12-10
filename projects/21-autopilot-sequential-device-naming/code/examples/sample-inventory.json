@@ -1,0 +1,28 @@
+{
+  "autopilot": [
+    { "SerialNumber": "SN-TEST-001", "GroupTag": "Standard", "AzureAdDeviceId": "entra-001" },
+    { "SerialNumber": "SN-TEST-002", "GroupTag": "Standard", "AzureAdDeviceId": "entra-002" },
+    { "SerialNumber": "SN-TEST-003", "GroupTag": "Standard", "AzureAdDeviceId": "entra-003" },
+    { "SerialNumber": "SN-TEST-004", "GroupTag": "Standard", "AzureAdDeviceId": "" },
+    { "SerialNumber": "SN-TEST-005", "GroupTag": "Standard", "AzureAdDeviceId": "entra-005" },
+    { "SerialNumber": "SN-TEST-006", "GroupTag": "Standard", "AzureAdDeviceId": "" },
+    { "SerialNumber": "SN-TEST-007", "GroupTag": "Standard", "AzureAdDeviceId": "" },
+    { "SerialNumber": "SN-TEST-008", "GroupTag": "Standard", "AzureAdDeviceId": "" },
+    { "SerialNumber": "SN-TEST-009", "GroupTag": "Other", "AzureAdDeviceId": "" }
+  ],
+  "entra": [
+    { "DeviceId": "entra-001", "DisplayName": "PC-0001$" },
+    { "DeviceId": "entra-002", "DisplayName": "PC-0002$" },
+    { "DeviceId": "entra-003", "DisplayName": "PC-0003$" },
+    { "DeviceId": "entra-005", "DisplayName": "PC-0005$" }
+  ],
+  "intune": [
+    { "SerialNumber": "SN-TEST-007", "DeviceName": "PC-0007" },
+    { "SerialNumber": "SN-TEST-008", "DeviceName": "DESKTOP-TEST08" }
+  ],
+  "csv": [
+    { "SerialNumber": "SN-TEST-001", "ComputerName": "PC-0001" },
+    { "SerialNumber": "SN-TEST-002", "ComputerName": "PC-0002" },
+    { "SerialNumber": "SN-TEST-003", "ComputerName": "PC-0003" }
+  ]
+}

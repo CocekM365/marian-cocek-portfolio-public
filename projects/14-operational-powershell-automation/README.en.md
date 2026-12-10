@@ -2,9 +2,7 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7 and Pester.
-
-Three tested building blocks for small automation scripts: retrying, replacing files safely and CSV for German Excel.
+Three tested building blocks for small operational scripts: retrying, replacing files safely and CSV for German Excel. The building blocks are kept generic, use neutral test data and run under PowerShell 7 with Pester.
 
 ## Retrying with care
 
@@ -52,7 +50,7 @@ Written for Windows PowerShell 5.1 and PowerShell 7 (`#requires -Version 5.1`), 
 ```powershell
 Import-Module ./code/OpsToolkit.psm1
 $rows = Invoke-WithRetry -Heartbeat { param($a, $t) Write-Host "Attempt $a" } -ScriptBlock {
-    @([pscustomobject]@{ Name = 'Lab User'; Department = 'IT' })
+    @([pscustomobject]@{ Name = 'Sample User'; Department = 'IT' })
 }
 Export-ReportCsv -InputObject $rows -Path 'users.csv' -BaseDirectory (Join-Path $HOME 'reports')
 ```

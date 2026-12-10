@@ -2,10 +2,10 @@ BeforeAll {
     Get-Module AppInventory | Remove-Module -Force
     $script:module = Import-Module (Join-Path $PSScriptRoot '..' 'AppInventory.psm1') -Force -PassThru
     $script:rows = @(
-        [pscustomobject]@{ DeviceId = 'd1'; Name = 'Lab Viewer (x64)'; Publisher = 'Contoso Software'; Version = '2.1.0' }
-        [pscustomobject]@{ DeviceId = 'd2'; Name = 'Lab Viewer'; Publisher = 'contoso software'; Version = '1.9.4' }
-        [pscustomobject]@{ DeviceId = 'd2'; Name = 'Lab Viewer'; Publisher = 'contoso software'; Version = '1.9.4' }
-        [pscustomobject]@{ DeviceId = 'd3'; Name = 'Lab Notes'; Publisher = 'Fabrikam Tools'; Version = 'preview' }
+        [pscustomobject]@{ DeviceId = 'd1'; Name = 'Sample Viewer (x64)'; Publisher = 'Contoso Software'; Version = '2.1.0' }
+        [pscustomobject]@{ DeviceId = 'd2'; Name = 'Sample Viewer'; Publisher = 'contoso software'; Version = '1.9.4' }
+        [pscustomobject]@{ DeviceId = 'd2'; Name = 'Sample Viewer'; Publisher = 'contoso software'; Version = '1.9.4' }
+        [pscustomobject]@{ DeviceId = 'd3'; Name = 'Sample Notes'; Publisher = 'Fabrikam Tools'; Version = 'preview' }
         [pscustomobject]@{ DeviceId = 'd3'; Name = ''; Publisher = 'Fabrikam Tools'; Version = '1.0' }
     )
 }
@@ -25,7 +25,7 @@ Describe 'ConvertTo-AppVersion' {
 Describe 'Merge-AppInventory' {
     It 'groups spelling variants and counts each device once' {
         $inv = @(Merge-AppInventory -Rows $rows)
-        $v = $inv | Where-Object Key -EQ 'contoso software|lab viewer'
+        $v = $inv | Where-Object Key -EQ 'contoso software|sample viewer'
         $v.Devices | Should -Be 2
         $v.Versions | Should -Be @('1.9.4', '2.1.0')
     }
@@ -38,20 +38,20 @@ Describe 'Merge-AppInventory' {
 Describe 'Get-AppUpdateStatus' {
     BeforeAll {
         $script:catalog = @{
-            'contoso software|lab viewer' = @{ MinimumVersion = '2.0'; Installer = 'viewer-setup.exe'; SilentSwitch = '/quiet' }
-            'fabrikam tools|lab notes'    = @{ MinimumVersion = '1.0'; Installer = 'notes.msi'; SilentSwitch = $null }
+            'contoso software|sample viewer' = @{ MinimumVersion = '2.0'; Installer = 'viewer-setup.exe'; SilentSwitch = '/quiet' }
+            'fabrikam tools|sample notes'    = @{ MinimumVersion = '1.0'; Installer = 'notes.msi'; SilentSwitch = $null }
         }
         $script:inv = @(Merge-AppInventory -Rows $rows)
     }
 
     It 'marks an app with an older version as outdated' {
         $r = Get-AppUpdateStatus -Inventory $inv -Catalog $catalog
-        ($r | Where-Object Key -EQ 'contoso software|lab viewer').Status | Should -Be 'Outdated'
+        ($r | Where-Object Key -EQ 'contoso software|sample viewer').Status | Should -Be 'Outdated'
     }
 
     It 'does not call an unparseable version current' {
         $r = Get-AppUpdateStatus -Inventory $inv -Catalog $catalog
-        ($r | Where-Object Key -EQ 'fabrikam tools|lab notes').Status | Should -Be 'NotCheckable'
+        ($r | Where-Object Key -EQ 'fabrikam tools|sample notes').Status | Should -Be 'NotCheckable'
     }
 
     It 'reports an app without a catalog entry' {
@@ -63,19 +63,19 @@ Describe 'Get-AppUpdateStatus' {
 Describe 'New-PackagingSuggestion' {
     BeforeAll {
         $script:catalog = @{
-            'contoso software|lab viewer' = @{ MinimumVersion = '2.0'; Installer = 'viewer-setup.exe'; SilentSwitch = '/quiet' }
-            'fabrikam tools|lab notes'    = @{ MinimumVersion = '1.0'; Installer = 'notes.msi'; SilentSwitch = $null }
+            'contoso software|sample viewer' = @{ MinimumVersion = '2.0'; Installer = 'viewer-setup.exe'; SilentSwitch = '/quiet' }
+            'fabrikam tools|sample notes'    = @{ MinimumVersion = '1.0'; Installer = 'notes.msi'; SilentSwitch = $null }
         }
     }
 
     It 'suggests an install command only from catalog data' {
-        $s = New-PackagingSuggestion -App ([pscustomobject]@{ Key = 'contoso software|lab viewer' }) -Catalog $catalog
+        $s = New-PackagingSuggestion -App ([pscustomobject]@{ Key = 'contoso software|sample viewer' }) -Catalog $catalog
         $s.Decision | Should -Be 'Suggest'
         $s.InstallCommand | Should -Be 'viewer-setup.exe /quiet'
     }
 
     It 'sends an entry without silent switch and an unknown app to manual review' {
-        (New-PackagingSuggestion -App ([pscustomobject]@{ Key = 'fabrikam tools|lab notes' }) -Catalog $catalog).Decision | Should -Be 'ManualReview'
+        (New-PackagingSuggestion -App ([pscustomobject]@{ Key = 'fabrikam tools|sample notes' }) -Catalog $catalog).Decision | Should -Be 'ManualReview'
         (New-PackagingSuggestion -App ([pscustomobject]@{ Key = 'x|y' }) -Catalog $catalog).InstallCommand | Should -BeNullOrEmpty
     }
 }

@@ -2,36 +2,17 @@
 
 > Sprache: Deutsch · [English version](README.en.md)
 
-Lab-Projekt mit synthetischen Daten. PowerShell 7 und Pester, kein Zugriff auf einen Tenant.
+Referenzimplementierung der Bewertungslogik für einen lesenden Microsoft-365-Audit auf Basis der E3-Lizenz. Jeder Prüfpunkt endet als OK, Befund oder nicht prüfbar, und der Laufstatus steht getrennt davon. Konkrete Befunde und Tenant-Daten aus dem Betrieb gehören nicht zu dieser Veröffentlichung. Der Beispielbericht arbeitet mit neutralen Testdaten, PowerShell 7 und Pester, ohne Zugriff auf einen Tenant.
 
-## Kurzbeschreibung
+## Drei Ergebnisse je Prüfpunkt
 
-Bewertungsmodul für einen lesenden Microsoft-365-Audit auf Basis der E3-Lizenz. Jeder Prüfpunkt endet als OK, Befund oder nicht prüfbar. Der Laufstatus steht in einem eigenen Feld und sagt nur, ob der Lauf fertig wurde. Ein Beispielbericht zeigt alle drei Ergebnisse nebeneinander.
+Ein Audit darf nichts ändern. Das Modul enthält deshalb keinen schreibenden Aufruf, und ein AST-Test sucht im Modul nach bekannten Schreibmustern. Dieser Test schützt nur gegen die Muster, die er kennt.
 
-## Umfang und Grenzen
+Eine fehlgeschlagene DNS- oder API-Abfrage ergibt nicht prüfbar und wird an keiner Stelle zu OK. Der Laufstatus sagt nur, ob der Lauf fertig wurde. Ein einzelner nicht prüfbarer Punkt macht aus einem fertigen Lauf deshalb keinen Teillauf.
 
-| Bereich | Im Modul umgesetzt | Bewusst nicht umgesetzt |
-|---|---|---|
-| SPF | Zählung der DNS-Lookups nach RFC 7208, rekursive Auflösung von include und redirect, mehrere SPF-Einträge | Void-Lookup-Limit, Makroauflösung, Prüfung einzelner MX-Ziele |
-| DMARC | Version, Policy (p) und gültige rua-Adresse mit mailto | sp, pct, adkim, aspf, ruf und die Freigabe externer Berichtsempfänger |
-| DKIM | Dienstkonfiguration und DNS-Veröffentlichung getrennt, CNAME je Selektor | Unterscheidung zwischen fehlendem Eintrag und Resolverfehler im Beispielaufruf |
-| Conditional Access | Legacy-Authentifizierung blockieren, MFA für alle Benutzer, Notfallkonten ausgenommen, Report-only getrennt gezählt | siehe Tabelle zu den Identitätstypen |
-| Defender, SharePoint, Purview, Secure Score | nur im Entwurf (Diagramm) | kein Code |
-| Sammler für Graph, Exchange Online und DNS | nicht im Repository, Resolver und Daten werden injiziert | Lauf gegen einen echten Tenant |
+Bei DKIM trennt der Code Konfiguration und Veröffentlichung, denn DKIM kann im Dienst aktiv sein, obwohl der öffentliche Schlüssel im DNS fehlt. Er prüft zuerst den CNAME des Selektors und liest den Schlüssel am Ziel.
 
-Conditional Access nach Identitätstyp:
-
-| Identitätstyp | Was das Modul prüft | Grenze |
-|---|---|---|
-| Benutzer | Bedingung "Alle Benutzer" mit allen Cloud-Apps, Ausschlüsse nach Benutzer-ID | Ausschluss per Gruppe oder Rolle gilt als Abweichung, die Gruppenmitgliedschaft wird nicht aufgelöst |
-| Administratorrollen | nicht getrennt bewertet | keine Prüfung auf phishing-resistente Anmeldung für Rollen |
-| Gäste und externe Benutzer | nur soweit sie unter "Alle Benutzer" fallen | die Bedingung für Gäste wird nicht gelesen |
-| Service Principals | nicht bewertet | Richtlinien für Workload-Identitäten fehlen |
-| Notfallkonten | Ausschluss in jeder erzwungenen Richtlinie, die sie trifft | Richtlinien mit Gruppen- oder Rollenbezug ergeben nicht prüfbar |
-
-Weitere Grenzen der Conditional-Access-Prüfung: Die Prüfung der Legacy-Blockade betrachtet Client-Typen und die Blockade, nicht den Geltungsbereich der Richtlinie. Eine Authentifizierungsstärke zählt als MFA, ohne dass die Stärke selbst bewertet wird. Report-only-Richtlinien erscheinen als eigener Prüfpunkt und gelten nie als erzwungen.
-
-## Ansatz
+Maßstab ist E3. Funktionen aus E5 stehen als nicht lizenziert in der Liste und nicht als Lücke.
 
 ```mermaid
 flowchart LR
@@ -70,21 +51,36 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Entscheidungen
-
-- Nur lesen. Das Modul enthält keinen schreibenden Aufruf. Ein AST-Test sucht im Modul nach bekannten Schreibmustern. Er schützt gegen diese Muster und garantiert nichts darüber hinaus.
-- Laufstatus und Auswertung getrennt. Ein einzelner nicht prüfbarer Punkt macht aus einem fertigen Lauf keinen Teillauf.
-- Konfiguration und Veröffentlichung getrennt. DKIM kann im Dienst aktiv sein, obwohl der öffentliche Schlüssel fehlt. Der Code prüft zuerst den CNAME des Selektors und liest den Schlüssel am Ziel.
-- Eine fehlgeschlagene DNS- oder API-Abfrage ergibt nicht prüfbar. Sie wird an keiner Stelle zu OK.
-- E3 als Maßstab. Funktionen aus E5 stehen als nicht lizenziert in der Liste und nicht als Lücke.
-
-### SPF nach RFC 7208
+## SPF nach RFC 7208
 
 Auf das Limit von 10 DNS-Abfragen zählen die Mechanismen include, a, mx, ptr und exists sowie der Modifikator redirect (Abschnitt 4.6.4). a und mx zählen je einen Lookup, auch mit Präfixlänge wie a/24. Mit einem Resolver löst das Modul include und redirect rekursiv auf und erkennt Zyklen. Nicht umgesetzt ist das zweite Limit der RFC, höchstens zwei Void-Lookups (Abfragen ohne Ergebnis). Ein Eintrag, der dieses Limit reißt, kann hier trotzdem OK erhalten.
 
-## Berechtigungen und Trade-offs
+## Was das Modul prüft und was nicht
 
-| Entscheidung | Grund | Preis |
+| Bereich | Im Modul umgesetzt | Bewusst nicht umgesetzt |
+|---|---|---|
+| SPF | Zählung der DNS-Lookups nach RFC 7208, rekursive Auflösung von include und redirect, mehrere SPF-Einträge | Void-Lookup-Limit, Makroauflösung, Prüfung einzelner MX-Ziele |
+| DMARC | Version, Policy (p) und gültige rua-Adresse mit mailto | sp, pct, adkim, aspf, ruf und die Freigabe externer Berichtsempfänger |
+| DKIM | Dienstkonfiguration und DNS-Veröffentlichung getrennt, CNAME je Selektor | Unterscheidung zwischen fehlendem Eintrag und Resolverfehler im Beispielaufruf |
+| Conditional Access | Legacy-Authentifizierung blockieren, MFA für alle Benutzer, Notfallkonten ausgenommen, Report-only getrennt gezählt | siehe Tabelle zu den Identitätstypen |
+| Defender, SharePoint, Purview, Secure Score | nur im Entwurf (Diagramm) | kein Code |
+| Sammler für Graph, Exchange Online und DNS | nicht im Repository, Resolver und Daten werden injiziert | Lauf gegen einen echten Tenant |
+
+Conditional Access nach Identitätstyp:
+
+| Identitätstyp | Was das Modul prüft | Grenze |
+|---|---|---|
+| Benutzer | Bedingung "Alle Benutzer" mit allen Cloud-Apps, Ausschlüsse nach Benutzer-ID | Ausschluss per Gruppe oder Rolle gilt als Abweichung, die Gruppenmitgliedschaft wird nicht aufgelöst |
+| Administratorrollen | nicht getrennt bewertet | keine Prüfung auf phishing-resistente Anmeldung für Rollen |
+| Gäste und externe Benutzer | nur soweit sie unter "Alle Benutzer" fallen | die Bedingung für Gäste wird nicht gelesen |
+| Service Principals | nicht bewertet | Richtlinien für Workload-Identitäten fehlen |
+| Notfallkonten | Ausschluss in jeder erzwungenen Richtlinie, die sie trifft | Richtlinien mit Gruppen- oder Rollenbezug ergeben nicht prüfbar |
+
+Weitere Grenzen der Conditional-Access-Prüfung: Die Prüfung der Legacy-Blockade betrachtet Client-Typen und die Blockade, nicht den Geltungsbereich der Richtlinie. Eine Authentifizierungsstärke zählt als MFA, ohne dass die Stärke selbst bewertet wird. Report-only-Richtlinien erscheinen als eigener Prüfpunkt und gelten nie als erzwungen.
+
+## Abwägungen
+
+| Entscheidung | Grund | Folge |
 |---|---|---|
 | Nur lesende Berechtigungen für die App-Registrierung | Ein Audit darf nichts ändern | Je Quelle ist ein eigenes Leserecht nötig, zum Beispiel Policy.Read.All für Conditional-Access-Richtlinien laut Graph-Dokumentation. Vor dem Einsatz gegen die aktuelle Dokumentation prüfen |
 | Resolver wird injiziert | Die Tests laufen offline | Der Aufrufer muss Resolverfehler und fehlende Einträge selbst trennen |
@@ -97,7 +93,7 @@ Auf das Limit von 10 DNS-Abfragen zählen die Mechanismen include, a, mx, ptr un
 
 | Ziel | Bereich | Prüfpunkt | Status | Schweregrad | Detail |
 |---|---|---|---|---|---|
-| contoso.com | Mail | SPF | OK | Info | 1 DNS lookups in total |
+| contoso.com | Mail | SPF | OK | Info | 1 DNS lookup in total |
 | contoso.com | Mail | DMARC | Finding | Low | p=quarantine, next step reject after sender inventory |
 | contoso.com | Mail | DKIM configuration | OK | Info | Signing enabled in the service |
 | contoso.com | Mail | DKIM DNS | OK | Info | 1 of 2 selectors published |
@@ -105,20 +101,20 @@ Auf das Limit von 10 DNS-Abfragen zählen die Mechanismen include, a, mx, ptr un
 | fabrikam.com | Mail | DMARC | NotCheckable | Info | DNS lookup failed |
 | fabrikam.com | Mail | DKIM configuration | NotCheckable | Info | Service configuration not reported |
 | fabrikam.com | Mail | DKIM DNS | NotCheckable | Info | No selector could be resolved |
-| Lab-Tenant | Identity | Block legacy authentication | OK | Info |  |
-| Lab-Tenant | Identity | MFA for all users | Finding | Medium | Enforced MFA policy for All users has exclusions beyond the emergency accounts or does not cover all cloud apps |
-| Lab-Tenant | Identity | Emergency access excluded | OK | Info |  |
+| Sample-Tenant | Identity | Block legacy authentication | OK | Info |  |
+| Sample-Tenant | Identity | MFA for all users | Finding | Medium | Enforced MFA policy for All users has exclusions beyond the emergency accounts or does not cover all cloud apps |
+| Sample-Tenant | Identity | Emergency access excluded | OK | Info |  |
 
-## Testmatrix
+## Tests
 
 | Ebene | Wie geprüft | Stand |
 |---|---|---|
-| Bewertungslogik für SPF, DMARC, DKIM, Conditional Access und Zusammenfassung | Pester mit ersetztem Resolver und synthetischen Richtlinien | 30 Tests im Projekt |
+| Bewertungslogik für SPF, DMARC, DKIM, Conditional Access und Zusammenfassung | Pester mit ersetztem Resolver und Beispielrichtlinien | 30 Tests im Projekt |
 | Lesende Arbeitsweise | AST-Test auf bekannte Schreibmuster | grün, deckt nur diese Muster ab |
 | Beispielbericht | Test führt das Beispiel aus und prüft OK, Befund und nicht prüfbar | grün |
-| PowerShell 7 unter Linux | alle Tests | ja |
-| Windows PowerShell 5.1 | nicht getestet, das Modul verlangt PowerShell 7 | offen |
-| Tenant und echtes DNS | nicht getestet | offen |
+| PowerShell 7 unter Linux | alle Tests | grün |
+| Windows PowerShell 5.1 | nicht vorgesehen, das Modul verlangt PowerShell 7 | nicht zutreffend |
+| Tenant und echtes DNS | nicht Teil dieses Repositorys | nicht getestet |
 
 ## Ausführen
 

@@ -2,9 +2,9 @@ BeforeAll {
     Get-Module DocumentApproval | Remove-Module -Force
     $script:module = Import-Module (Join-Path $PSScriptRoot '..' 'DocumentApproval.psm1') -Force -PassThru
 
-    function global:New-LabDocument {
+    function global:New-SampleDocument {
         [pscustomobject]@{
-            Id = 'DOC-001'; Title = 'Lab procedure'; DocumentType = 'Procedure'; Owner = 'owner@contoso.com'
+            Id = 'DOC-001'; Title = 'Sample procedure'; DocumentType = 'Procedure'; Owner = 'owner@contoso.com'
             ReviewDate = '2027-06-30'; Author = 'author@contoso.com'; LastEditor = 'author@contoso.com'
             State = 'Draft'; MajorVersion = 0; MinorVersion = 3
         }
@@ -12,13 +12,13 @@ BeforeAll {
 }
 
 AfterAll {
-    Remove-Item function:global:New-LabDocument -ErrorAction SilentlyContinue
+    Remove-Item function:global:New-SampleDocument -ErrorAction SilentlyContinue
     $script:module | Remove-Module -Force
 }
 
 Describe 'Invoke-ApprovalAction full path' {
     It 'goes Draft -> InReview -> Approved -> Published with a major version' {
-        $d = New-LabDocument
+        $d = New-SampleDocument
         $r1 = Invoke-ApprovalAction -Document $d -Action Submit -Actor 'author@contoso.com'
         $r1.Document.State | Should -Be 'InReview'
         $r2 = Invoke-ApprovalAction -Document $r1.Document -Action Approve -Actor 'reviewer@contoso.com' -Approvers 'reviewer@contoso.com'
@@ -32,7 +32,7 @@ Describe 'Invoke-ApprovalAction full path' {
 
 Describe 'Rules' {
     It 'blocks Submit when required metadata is missing' {
-        $d = New-LabDocument; $d.Owner = ''
+        $d = New-SampleDocument; $d.Owner = ''
         $r = Invoke-ApprovalAction -Document $d -Action Submit -Actor 'author@contoso.com'
         $r.Succeeded | Should -BeFalse
         $r.Reason | Should -Match 'Owner'
@@ -40,30 +40,30 @@ Describe 'Rules' {
     }
 
     It 'enforces the four-eyes principle for the author' {
-        $d = New-LabDocument; $d.State = 'InReview'
+        $d = New-SampleDocument; $d.State = 'InReview'
         (Invoke-ApprovalAction -Document $d -Action Approve -Actor 'AUTHOR@contoso.com').Reason | Should -Match 'Four-eyes'
     }
 
     It 'enforces the four-eyes principle for the last editor' {
-        $d = New-LabDocument; $d.State = 'InReview'; $d.LastEditor = 'editor@contoso.com'
+        $d = New-SampleDocument; $d.State = 'InReview'; $d.LastEditor = 'editor@contoso.com'
         (Invoke-ApprovalAction -Document $d -Action Approve -Actor 'editor@contoso.com').Succeeded | Should -BeFalse
     }
 
     It 'requires a comment for a rejection' {
-        $d = New-LabDocument; $d.State = 'InReview'
+        $d = New-SampleDocument; $d.State = 'InReview'
         (Invoke-ApprovalAction -Document $d -Action Reject -Actor 'reviewer@contoso.com' -Approvers 'reviewer@contoso.com').Reason | Should -Match 'comment'
         (Invoke-ApprovalAction -Document $d -Action Reject -Actor 'reviewer@contoso.com' -Approvers 'reviewer@contoso.com' -Comment 'Section 3 unclear').Document.State | Should -Be 'Rejected'
     }
 
     It 'refuses an approval by someone outside the approver role' {
-        $d = New-LabDocument; $d.State = 'InReview'
+        $d = New-SampleDocument; $d.State = 'InReview'
         $r = Invoke-ApprovalAction -Document $d -Action Approve -Actor 'colleague@contoso.com' -Approvers 'reviewer@contoso.com'
         $r.Succeeded | Should -BeFalse
         $r.Reason | Should -Match 'not in the approver role'
     }
 
     It 'refuses an approval when no approver list is given' {
-        $d = New-LabDocument; $d.State = 'InReview'
+        $d = New-SampleDocument; $d.State = 'InReview'
         (Invoke-ApprovalAction -Document $d -Action Approve -Actor 'reviewer@contoso.com').Reason | Should -Match 'Approver list not given'
     }
 
@@ -75,13 +75,13 @@ Describe 'Rules' {
     }
 
     It 'refuses transitions that skip the review' {
-        $r = Invoke-ApprovalAction -Document (New-LabDocument) -Action Publish -Actor 'owner@contoso.com'
+        $r = Invoke-ApprovalAction -Document (New-SampleDocument) -Action Publish -Actor 'owner@contoso.com'
         $r.Succeeded | Should -BeFalse
         $r.Reason | Should -Match 'Allowed: Submit'
     }
 
     It 'does not modify the input object' {
-        $d = New-LabDocument
+        $d = New-SampleDocument
         Invoke-ApprovalAction -Document $d -Action Submit -Actor 'author@contoso.com' | Out-Null
         $d.State | Should -Be 'Draft'
     }
@@ -89,14 +89,14 @@ Describe 'Rules' {
 
 Describe 'Get-ReviewDue' {
     It 'lists published documents past their review date' {
-        $a = New-LabDocument; $a.State = 'Published'; $a.ReviewDate = '2026-01-01'
-        $b = New-LabDocument; $b.Id = 'DOC-002'; $b.State = 'Published'
-        $c = New-LabDocument; $c.Id = 'DOC-003'; $c.ReviewDate = '2026-01-01'
+        $a = New-SampleDocument; $a.State = 'Published'; $a.ReviewDate = '2026-01-01'
+        $b = New-SampleDocument; $b.Id = 'DOC-002'; $b.State = 'Published'
+        $c = New-SampleDocument; $c.Id = 'DOC-003'; $c.ReviewDate = '2026-01-01'
         (Get-ReviewDue -Documents @($a, $b, $c) -Now ([datetime]'2026-11-01')).Id | Should -Be 'DOC-001'
     }
 
     It 'lists a published document with an unreadable review date instead of throwing' {
-        $a = New-LabDocument; $a.State = 'Published'; $a.ReviewDate = 'next spring'
+        $a = New-SampleDocument; $a.State = 'Published'; $a.ReviewDate = 'next spring'
         $r = Get-ReviewDue -Documents @($a) -Now ([datetime]'2026-11-01')
         $r.Reason | Should -Be 'Invalid review date'
     }

@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-    Runs all Pester tests and PSScriptAnalyzer for the lab code under projects/*/code and tools/.
+    Runs all Pester tests and PSScriptAnalyzer for the code under projects/*/code and tools/.
 
 .DESCRIPTION
     Exit code 0 only when every Pester test passes and PSScriptAnalyzer reports

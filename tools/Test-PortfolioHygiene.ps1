@@ -8,8 +8,8 @@
     are recognised by content and skipped, for:
       - GUIDs
       - e-mail addresses (except example/contoso test domains)
-      - UNC paths (\\server\share) except \\SRV-EXAMPLE01-style lab names
-      - drive paths below C:\ that are not generic Windows/lab folders
+      - UNC paths (\\server\share) except \\SRV-EXAMPLE01-style example names
+      - drive paths below C:\ that are not generic Windows/example folders
       - domains that are neither fictitious (contoso, example, fabrikam)
         nor on the allowlist of public documentation sites
       - optional deny terms (company names, host names) from a file
@@ -38,7 +38,7 @@ $allowedDomainSuffixes = @(
     'teamviewer.com', 'stackoverflow.com', 'owasp.org', 'owasp.github.io', 'verfassungsschutz-bw.de'
 )
 $genericDrivePrefixes = @(
-    'C:\ProgramData', 'C:\Windows', 'C:\Program Files', 'C:\Temp', 'C:\Lab', 'C:\Users\Public', 'C:\Users\<'
+    'C:\ProgramData', 'C:\Windows', 'C:\Program Files', 'C:\Temp', 'C:\Users\Public', 'C:\Users\<'
 )
 # every file is scanned unless it is binary, these extensions are skipped without reading them
 $binaryExtensions = @('.png', '.jpg', '.jpeg', '.gif', '.ico', '.bmp', '.webp', '.pdf', '.zip', '.7z', '.gz', '.dll', '.exe', '.woff', '.woff2', '.ttf', '.otf', '.pptx', '.docx', '.xlsx')

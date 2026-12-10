@@ -2,21 +2,11 @@
 
 > Language: English · [Deutsche Fassung](README.de.md)
 
-Lab project with synthetic data. PowerShell 7, Pester, PSScriptAnalyzer, GitHub Actions.
+Technical implementation of a release gate for a PowerShell script collection. In operation, a CI of this kind is in use for scripts that call Microsoft Graph, without a deployment stage. This folder shows the gate as a reference implementation with neutral sample scripts. Tools: PowerShell 7, Pester, PSScriptAnalyzer and GitHub Actions.
 
-## Summary
+## How a script gets released
 
-A pipeline checks PowerShell scripts before release. A static gate objects to detected Graph write calls as long as the script is not individually on the allowlist. The release artifact is created only when the gate is green. Two examples ship with it, a green script with a read call and a red one with a write call.
-
-## Scope and limits
-
-- In the repository: secret scan, AST detection of Graph write calls, release gate with allowlist, CI entry point `Invoke-CiGate.ps1`, workflow file, example pipeline for Azure DevOps.
-- The gate is a quality barrier against known patterns and no runtime control. It does not stop someone from running a script outside the pipeline.
-- Detected are Graph commands other than `Get-Mg*` and pure session commands, and `Invoke-MgGraphRequest` with a method other than GET or with a method that cannot be resolved.
-- Not covered as far as the tests show: direct REST calls without the Graph module, calls through reflection, scripts that load more code.
-- The allowlist binds to the path and not to the content. An approved script stays approved after a change. A hash in the allowlist would be the next step and is not implemented.
-
-## Approach
+Every change to the scripts runs through Pester, PSScriptAnalyzer and a secret scan. In parallel, a static gate searches the syntax tree for Graph write calls. If it finds one, the run stays red as long as the script is not individually on the allowlist. The release artifact is created only when the gate is green.
 
 ```mermaid
 flowchart LR
@@ -54,51 +44,58 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
-## Decisions
+## Rules in the gate
 
-- Writing is blocked until the opposite is shown. The allowlist is empty in the example.
-- Classify conservatively. If a Graph call cannot be classified as read with certainty, it counts as write.
-- An empty test run is red. If the pipeline finds no tests, it has proven nothing.
-- Separate artifacts. CI-Diagnostics describes the run, CI-Approved holds the approved scripts. An old CI-Approved is removed before every run.
-- AST instead of text search. A write command in a comment or string triggers nothing.
-- A missing PSScriptAnalyzer keeps the gate red.
+Scripts that write are blocked until a review approves them individually. That is why the allowlist in the example is empty. If a Graph call cannot be classified as read with certainty, the gate treats it as a write.
 
-Definition of done for a writing script: named owner, functional tests (normal case, error case, empty list), minimal Graph permissions, non-interactive sign-in, `SupportsShouldProcess` with `-WhatIf`, a way back, a second review.
+A run without tests counts as red. A missing PSScriptAnalyzer also keeps the gate red. The search works on the AST instead of the text, so a write command in a comment or a string triggers nothing.
 
-## Permissions and trade-offs
+CI-Diagnostics describes the run, CI-Approved holds only the approved scripts. An old CI-Approved is removed before every run, so no stale artifact is left after a red run.
 
-| Decision | Reason | Price |
+Before a writing script goes on the allowlist, it needs a named owner, functional tests for the normal case, the error case and an empty list, minimal Graph permissions, a non-interactive sign-in, `SupportsShouldProcess` with `-WhatIf`, a way back and a second review.
+
+## Trade-offs
+
+| Decision | Reason | Consequence |
 |---|---|---|
 | Pipeline without write permissions on targets | The CI should check and not change | Running the scripts happens outside the pipeline |
 | Allowlist per path | A single review is traceable | Changes to an approved script need a process that reviews them again |
 | Hosted runner in the workflow, self-hosted in the Azure example | The workflow runs without own infrastructure | A self-hosted agent needs its own service identity and must not receive production secrets for unreviewed changes |
-| Conservative detection | A false alarm beats a missed write call | More manual approvals |
+| Conservative detection | A false alarm is easier to resolve than a missed write call | More manual approvals |
 
-## Examples: green and red
+## What the gate does not do
 
-`code/examples/scripts-green` holds `Get-LabUserReport.ps1` with a read call. `code/examples/scripts-red` holds `New-LabUser.ps1` with a write call.
+The gate is a quality barrier against known patterns and not a runtime control. It does not stop anyone from running a script outside the pipeline.
+
+It detects Graph commands other than `Get-Mg*` and pure session commands, and `Invoke-MgGraphRequest` with a method other than GET or with a method that cannot be resolved. According to the tests, it does not detect direct REST calls without the Graph module, calls through reflection or scripts that load more code.
+
+The allowlist binds to the path and not to the content. An approved script therefore stays approved after a change. A hash in the allowlist would be the next step and is not implemented.
+
+## Green and red example
+
+`code/examples/scripts-green` holds `Get-SampleUserReport.ps1` with a read call. `code/examples/scripts-red` holds `New-SampleUser.ps1` with a write call.
 
 ```text
 Gate green: CI-Approved published.
 
 Gate red: CI-Approved NOT published.
-  - Graph write script not individually approved: New-LabUser.ps1
+  - Graph write script not individually approved: New-SampleUser.ps1
 ```
 
-The red run still writes `CI-Diagnostics/gate-result.json` with the reasons, `CI-Approved` is not created.
+The red run still writes `CI-Diagnostics/gate-result.json` with the reasons, and `CI-Approved` is not created.
 
-## Test matrix
+## Tests
 
-| Layer | How it is checked | State |
+| Layer | How it is checked | Status |
 |---|---|---|
-| Gate functions (secret scan, AST, release gate) | Pester with synthetic scripts | 25 tests in the project |
+| Gate functions (secret scan, AST, release gate) | Pester with sample scripts | 25 tests in the project |
 | CI entry point | a test starts `Invoke-CiGate.ps1` for real and checks both artifacts | green |
 | Examples | tests for the green and the red folder | green |
-| PowerShell 7 on Linux | all tests | yes |
-| GitHub Actions workflow | stored as `.github/workflows/ci.yml` in the repository, runs in the Actions tab | checked with the first push |
-| Azure DevOps | example file only, not executed | open |
+| PowerShell 7 on Linux | all tests | green |
+| GitHub Actions workflow | `.github/workflows/ci.yml` in the repository | runs on every push, status in the badge on the start page |
+| Azure DevOps | example file only in this repository | not executed |
 
-## Run it
+## Running it
 
 ```powershell
 pwsh -NoProfile -File ./code/Invoke-CiGate.ps1 -SourcePath ./code/examples/scripts-green -OutputPath ./out/green

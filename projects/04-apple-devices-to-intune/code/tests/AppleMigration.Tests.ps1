@@ -7,26 +7,26 @@ AfterAll { $script:module | Remove-Module -Force }
 
 Describe 'Get-MigrationAcceptance' {
     It 'accepts only when every stage including SSO passed' {
-        $d = [pscustomobject]@{ Device = 'IPAD-LAB01'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; Compliant = 'Pass'; SsoVerified = 'Pass' }
+        $d = [pscustomobject]@{ Device = 'IPAD-TEST01'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; Compliant = 'Pass'; SsoVerified = 'Pass' }
         (Get-MigrationAcceptance -Device $d).Accepted | Should -BeTrue
     }
 
     It 'does not accept installed apps as a migration when SSO failed' {
-        $d = [pscustomobject]@{ Device = 'IPHONE-LAB02'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; Compliant = 'Pass'; SsoVerified = 'Fail' }
+        $d = [pscustomobject]@{ Device = 'IPHONE-TEST02'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; Compliant = 'Pass'; SsoVerified = 'Fail' }
         $r = Get-MigrationAcceptance -Device $d
         $r.Result | Should -Be 'Failed'
         $r.FirstOpenStage | Should -Be 'SsoVerified'
     }
 
     It 'treats a missing stage as Incomplete, not as Pass' {
-        $d = [pscustomobject]@{ Device = 'IPHONE-LAB03'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass' }
+        $d = [pscustomobject]@{ Device = 'IPHONE-TEST03'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass' }
         $r = Get-MigrationAcceptance -Device $d
         $r.Result | Should -Be 'Incomplete'
         $r.FirstOpenStage | Should -Be 'ProfileApplied'
     }
 
     It 'names the first non-Pass stage in process order, even when a later stage failed' {
-        $d = [pscustomobject]@{ Device = 'IPAD-LAB04'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; SsoVerified = 'Fail' }
+        $d = [pscustomobject]@{ Device = 'IPAD-TEST04'; AbmAssigned = 'Pass'; IntuneEnrolled = 'Pass'; ProfileApplied = 'Pass'; AppsInstalled = 'Pass'; SsoVerified = 'Fail' }
         $r = Get-MigrationAcceptance -Device $d
         $r.Result | Should -Be 'Failed'
         $r.FirstOpenStage | Should -Be 'Compliant'
@@ -60,11 +60,11 @@ Describe 'Invoke-AdeTokenSync' {
             param($Method, $Uri)
             $script:calls += "$Method $Uri"
             if ($Method -eq 'GET' -and $Uri -match 'depOnboardingSettings$') {
-                return @{ value = @(@{ id = 'tok-1'; tokenName = 'LabToken'; lastSyncTriggeredDateTime = $script:old }) }
+                return @{ value = @(@{ id = 'tok-1'; tokenName = 'SampleToken'; lastSyncTriggeredDateTime = $script:old }) }
             }
             if ($Method -eq 'GET') { return @{ id = 'tok-1'; lastSyncTriggeredDateTime = $script:new } }
         }
-        $r = Invoke-AdeTokenSync -TokenName 'labtoken' -Request $req -ReadBackDelaySeconds 0 -Confirm:$false
+        $r = Invoke-AdeTokenSync -TokenName 'sampletoken' -Request $req -ReadBackDelaySeconds 0 -Confirm:$false
         $r.Result | Should -Be 'SyncObserved'
         ($script:calls -match '^POST .*syncWithAppleDeviceEnrollmentProgram$') | Should -HaveCount 1
     }
@@ -73,22 +73,22 @@ Describe 'Invoke-AdeTokenSync' {
         $req = {
             param($Method, $Uri)
             if ($Method -eq 'GET' -and $Uri -match 'depOnboardingSettings$') {
-                return @{ value = @(@{ id = 'tok-1'; tokenName = 'LabToken'; lastSyncTriggeredDateTime = $script:old }) }
+                return @{ value = @(@{ id = 'tok-1'; tokenName = 'SampleToken'; lastSyncTriggeredDateTime = $script:old }) }
             }
             if ($Method -eq 'GET') { return @{ id = 'tok-1'; lastSyncTriggeredDateTime = $script:old } }
         }
-        (Invoke-AdeTokenSync -TokenName 'LabToken' -Request $req -ReadBackDelaySeconds 0 -Confirm:$false).Result | Should -Be 'Requested'
+        (Invoke-AdeTokenSync -TokenName 'SampleToken' -Request $req -ReadBackDelaySeconds 0 -Confirm:$false).Result | Should -Be 'Requested'
     }
 
     It 'carries the HTTP status in a structured field on failure' {
         $req = {
             param($Method)
-            if ($Method -eq 'GET') { return @{ value = @(@{ id = 'tok-1'; tokenName = 'LabToken' }) } }
+            if ($Method -eq 'GET') { return @{ value = @(@{ id = 'tok-1'; tokenName = 'SampleToken' }) } }
             $ex = [System.InvalidOperationException]::new('Request failed')
             $ex.Data['HttpStatus'] = 429
             throw $ex
         }
-        $r = Invoke-AdeTokenSync -TokenName 'LabToken' -Request $req -ReadBackDelaySeconds 0 -Confirm:$false
+        $r = Invoke-AdeTokenSync -TokenName 'SampleToken' -Request $req -ReadBackDelaySeconds 0 -Confirm:$false
         $r.Result | Should -Be 'Failed'
         $r.HttpStatus | Should -Be 429
     }
@@ -101,7 +101,7 @@ Describe 'Invoke-AdeTokenSync' {
             $ex.Data['HttpStatus'] = 403
             throw $ex
         }
-        $r = Invoke-AdeTokenSync -TokenName 'LabToken' -Request $req -ReadBackDelaySeconds 0 -Confirm:$false
+        $r = Invoke-AdeTokenSync -TokenName 'SampleToken' -Request $req -ReadBackDelaySeconds 0 -Confirm:$false
         $r.Result | Should -Be 'Failed'
         $r.HttpStatus | Should -Be 403
     }
@@ -110,11 +110,11 @@ Describe 'Invoke-AdeTokenSync' {
         $req = {
             param($Method, $Uri)
             if ($Method -eq 'GET' -and $Uri -match 'depOnboardingSettings$') {
-                return @{ value = @(@{ id = 'tok-1'; tokenName = 'LabToken'; lastSyncTriggeredDateTime = $script:old }) }
+                return @{ value = @(@{ id = 'tok-1'; tokenName = 'SampleToken'; lastSyncTriggeredDateTime = $script:old }) }
             }
             if ($Method -eq 'GET') { throw 'Service unavailable' }
         }
-        $r = Invoke-AdeTokenSync -TokenName 'LabToken' -Request $req -ReadBackAttempts 2 -ReadBackDelaySeconds 0 -Confirm:$false
+        $r = Invoke-AdeTokenSync -TokenName 'SampleToken' -Request $req -ReadBackAttempts 2 -ReadBackDelaySeconds 0 -Confirm:$false
         $r.Result | Should -Be 'Requested'
         $r.Message | Should -Match 'read-back failed'
     }
@@ -123,11 +123,11 @@ Describe 'Invoke-AdeTokenSync' {
         $req = {
             param($Method, $Uri)
             if ($Method -eq 'GET' -and $Uri -match 'depOnboardingSettings$') {
-                return @{ value = @(@{ id = 'tok-1'; tokenName = 'LabToken'; lastSyncTriggeredDateTime = 'not-a-date' }) }
+                return @{ value = @(@{ id = 'tok-1'; tokenName = 'SampleToken'; lastSyncTriggeredDateTime = 'not-a-date' }) }
             }
             if ($Method -eq 'GET') { return @{ id = 'tok-1'; lastSyncTriggeredDateTime = 'still-not-a-date' } }
         }
-        $r = Invoke-AdeTokenSync -TokenName 'LabToken' -Request $req -ReadBackAttempts 1 -ReadBackDelaySeconds 0 -Confirm:$false
+        $r = Invoke-AdeTokenSync -TokenName 'SampleToken' -Request $req -ReadBackAttempts 1 -ReadBackDelaySeconds 0 -Confirm:$false
         $r.Result | Should -Be 'Requested'
     }
 
@@ -136,9 +136,9 @@ Describe 'Invoke-AdeTokenSync' {
         $req = {
             param($Method)
             if ($Method -eq 'POST') { $script:posted = $true }
-            @{ value = @(@{ id = 'a'; tokenName = 'LabToken' }, @{ id = 'b'; tokenName = 'LabToken' }) }
+            @{ value = @(@{ id = 'a'; tokenName = 'SampleToken' }, @{ id = 'b'; tokenName = 'SampleToken' }) }
         }
-        (Invoke-AdeTokenSync -TokenName 'LabToken' -Request $req -Confirm:$false).Result | Should -Be 'Ambiguous'
+        (Invoke-AdeTokenSync -TokenName 'SampleToken' -Request $req -Confirm:$false).Result | Should -Be 'Ambiguous'
         $script:posted | Should -BeFalse
     }
 
@@ -147,9 +147,9 @@ Describe 'Invoke-AdeTokenSync' {
         $req = {
             param($Method)
             if ($Method -eq 'POST') { $script:posted = $true }
-            @{ value = @(@{ id = 'a'; tokenName = 'LabToken' }) }
+            @{ value = @(@{ id = 'a'; tokenName = 'SampleToken' }) }
         }
-        (Invoke-AdeTokenSync -TokenName 'LabToken' -Request $req -WhatIf).Result | Should -Be 'Cancelled'
+        (Invoke-AdeTokenSync -TokenName 'SampleToken' -Request $req -WhatIf).Result | Should -Be 'Cancelled'
         $script:posted | Should -BeFalse
     }
 }
