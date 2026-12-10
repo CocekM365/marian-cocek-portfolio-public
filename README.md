@@ -151,7 +151,7 @@ This repository contains original implementations and study notes with invented 
 
 ## Contact
 
-[LinkedIn](https://www.linkedin.com/in/marian-cocek-830973452/)
+[LinkedIn](https://www.linkedin.com/in/marian-cocek/)
 
 ## Licence
 

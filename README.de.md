@@ -151,7 +151,7 @@ Dieses Repository enthält eigene Umsetzungen und Lernnotizen mit erfundenen Bei
 
 ## Kontakt
 
-[LinkedIn](https://www.linkedin.com/in/marian-cocek-830973452/)
+[LinkedIn](https://www.linkedin.com/in/marian-cocek/)
 
 ## Lizenz
 
