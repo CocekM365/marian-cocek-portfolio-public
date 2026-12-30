@@ -128,6 +128,7 @@ Sample run: `pwsh -NoProfile -File projects/02-powershell-modules-devsecops-ci/c
 | 16 | [Windows Hello for Business with cloud Kerberos trust](projects/16-whfb-cloud-kerberos-trust/README.en.md) | technical readiness check | readiness check for devices and tenant |
 | 17 | [Application inventory and update detection](projects/17-app-inventory-update-detection/README.en.md) | reference implementation | normalising, minimum versions, read-only batch requests |
 | 19 | [Study paper: script share to Git and CI/CD](projects/19-thesis-script-share-to-git-devops/README.en.md) | study project | method description, script inventory |
+| 23 | [Security check for Microsoft 365: tools and guide](projects/23-security-scan-tools-and-guide/README.en.md) | guide and tool collection | read-only check of Microsoft 365 with Secure Score, Maester, ScubaGear and Graph, plus mail domain, servers, Active Directory and backups |
 
 ## Studies and certifications
 

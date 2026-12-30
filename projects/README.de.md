@@ -25,6 +25,7 @@ Zentrale Referenz ist [Projekt 21](21-autopilot-sequential-device-naming/README.
 | 16 | [Windows Hello for Business mit Cloud Kerberos Trust](16-whfb-cloud-kerberos-trust/README.de.md) | technische Bereitschaftsprüfung | Bereitschaftsprüfung für Geräte und Mandant |
 | 17 | [Anwendungsinventar und Update-Erkennung](17-app-inventory-update-detection/README.de.md) | Referenzimplementierung | Normalisieren, Mindestversionen, Batch-Anfragen nur lesend |
 | 19 | [Studienarbeit: Skriptablage nach Git und CI/CD](19-thesis-script-share-to-git-devops/README.de.md) | Studienprojekt | Methodenbeschreibung, Skriptinventar |
+| 23 | [Sicherheitsprüfung für Microsoft 365: Werkzeuge und Anleitung](23-security-scan-tools-and-guide/README.de.md) | Anleitung und Werkzeugsammlung | lesende Prüfung von Microsoft 365 mit Secure Score, Maester, ScubaGear und Graph, dazu Mail-Domäne, Server, Active Directory und Backups |
 
 Die Nummern folgen der ursprünglichen Projektliste. Lücken in der Nummerierung sind gewollt.
 

@@ -35,7 +35,7 @@ $allowedDomainSuffixes = @(
     'protection.outlook.com', 'git-scm.com', 'github.com', 'docs.github.com', 'pester.dev', 'mermaid.js.org', 'support.apple.com', 'business.apple.com',
     'dev.azure.com', 'dmarc.org', 'rfc-editor.org',
     'powershellgallery.com', 'azure.microsoft.com', 'microsoft.com', 'apple.com',
-    'teamviewer.com', 'stackoverflow.com', 'owasp.org', 'owasp.github.io', 'verfassungsschutz-bw.de'
+    'teamviewer.com', 'maester.dev', 'bsi.bund.de', 'cert-bund.de', 'nmap.org', 'greenbone.github.io', 'pingcastle.com', 'veeam.com', 'stackoverflow.com', 'owasp.org', 'owasp.github.io', 'verfassungsschutz-bw.de'
 )
 $genericDrivePrefixes = @(
     'C:\ProgramData', 'C:\Windows', 'C:\Program Files', 'C:\Temp', 'C:\Users\Public', 'C:\Users\<'
